@@ -6,6 +6,7 @@ export const models = [
     access: 'Proprietary',
     aaScore: 65,
     aaUrl: 'https://artificialanalysis.ai/leaderboards/models',
+    gdpxScore: 16.4,
     transparency: 'Categories only',
     corpus: 'Public internet; commercially licensed/non-public data; crowd-worker and opt-in user data; internally generated and synthetic material, per Anthropic’s system-card index. Anthropic states a June 2026 training-data cutoff for Fable 5.2 and points to its Transparency Hub for more detail.',
     lineage: ['gpt-2', 'chatgpt-launch'],
@@ -25,6 +26,7 @@ export const models = [
     access: 'Proprietary',
     aaScore: 62,
     aaUrl: 'https://artificialanalysis.ai/leaderboards/models',
+    gdpxScore: 19.3,
     transparency: 'Minimal disclosure',
     corpus: 'The GPT-6.2 system card states models are "trained on diverse datasets that were processed and filtered to reduce the amount of personal information they contained," without naming source categories in the sections reviewed.',
     lineage: ['gpt-2', 'chatgpt-launch'],
@@ -101,6 +103,7 @@ export const models = [
     access: 'Proprietary',
     aaScore: 62,
     aaUrl: 'https://artificialanalysis.ai/leaderboards/models',
+    gdpxScore: 10.1,
     transparency: 'Categories only',
     corpus: 'Training data "adapted from Gemini 4 Carbon," itself based on Gemini 4 Argon: publicly available web documents, text, code, images, audio and video; downloadable public datasets; crawler data; licensed and controlled user data; workforce-generated and synthetic data, per Argon’s model card.',
     lineage: ['gpt-2', 'chatgpt-launch', 'lamda', 'palm'],
@@ -304,9 +307,46 @@ export const foundationalModels = [
   }
 ];
 
+// Weighting method for capability-driven priorities (knowledge-work, coding): blend each
+// model's Artificial Analysis Intelligence Index with SemiAnalysis's GDPx economic-task
+// score where this review directly confirmed one (gdpxScore, checked against
+// https://gdpx.semianalysis.com/ on December 6, 2026), then apply a small transparency
+// tiebreaker. GDPx currently covers only a handful of mostly-proprietary models; a model
+// without a confirmed GDPx score falls back to its Intelligence Index score alone rather
+// than being penalized for a benchmark that hasn't evaluated it. Corpus-specific priorities
+// (provenance, multilingual) and open-weight-pool priorities (open-frontier,
+// open-engineering, budget) stay on their existing single-axis criteria below, since GDPx
+// doesn't currently cover those candidate pools well enough to weigh in.
+const TRANSPARENCY_WEIGHT = {
+  'Full corpus': 4,
+  'Categories only': 0,
+  'Minimal disclosure': -4
+};
+
+export function performanceScore(model) {
+  if (model.aaScore == null) return null;
+  if (model.gdpxScore == null) return model.aaScore;
+  const gdpxOnAaScale = Math.min(100, (model.gdpxScore / 20) * 100);
+  return model.aaScore * 0.6 + gdpxOnAaScale * 0.4;
+}
+
+export function compositeScore(model) {
+  const performance = performanceScore(model);
+  return performance == null ? null : performance + (TRANSPARENCY_WEIGHT[model.transparency] ?? 0);
+}
+
+function bestByComposite(candidates) {
+  return candidates
+    .map((model) => ({ model, score: compositeScore(model) }))
+    .filter((entry) => entry.score != null)
+    .sort((a, b) => (b.score - a.score) || (b.model.aaScore - a.model.aaScore))[0].model;
+}
+
+const bestOverallId = bestByComposite(models).id;
+
 const routes = {
-  'knowledge-work': 'claude-fable-5-2',
-  coding: 'claude-fable-5-2',
+  'knowledge-work': bestOverallId,
+  coding: bestOverallId,
   provenance: 'olmo-3',
   'open-frontier': 'kimi-k3-1-pro',
   'open-engineering': 'glm-5-3',

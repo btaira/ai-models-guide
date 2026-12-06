@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import * as guide from '../app.mjs';
 
-const { models, foundationalModels, recommendModel } = guide;
+const { models, foundationalModels, recommendModel, performanceScore, compositeScore } = guide;
 
 test('link audit includes generated model links and detects missing page anchors', async () => {
   let audit;
@@ -96,6 +96,39 @@ test('every model distinguishes evidence from inference and cites a primary sour
     assert.match(model.primaryUrl, /^https:\/\//, model.name + ' is missing a primary source');
     assert.ok(model.evidenceNote.length > 20, model.name + ' needs an evidence note');
   }
+});
+
+test('performance score falls back to the Intelligence Index score when no GDPx figure is confirmed', () => {
+  const kimi = models.find((model) => model.id === 'kimi-k3-1-pro');
+
+  assert.equal(kimi.gdpxScore, undefined);
+  assert.equal(performanceScore(kimi), kimi.aaScore);
+});
+
+test('performance score blends the Intelligence Index with GDPx where both are confirmed', () => {
+  const fable = models.find((model) => model.id === 'claude-fable-5-2');
+
+  assert.ok(typeof fable.gdpxScore === 'number');
+  assert.equal(performanceScore(fable), fable.aaScore * 0.6 + Math.min(100, (fable.gdpxScore / 20) * 100) * 0.4);
+});
+
+test('composite score is null for models without a published Intelligence Index score', () => {
+  for (const id of ['olmo-3', 'apertus-1-5']) {
+    const model = models.find((candidate) => candidate.id === id);
+    assert.equal(model.aaScore, null);
+    assert.equal(compositeScore(model), null);
+  }
+});
+
+test('knowledge-work and coding both resolve to the model with the highest composite score', () => {
+  const scored = models
+    .map((model) => ({ model, score: compositeScore(model) }))
+    .filter((entry) => entry.score != null)
+    .sort((a, b) => (b.score - a.score) || (b.model.aaScore - a.model.aaScore));
+  const expectedWinner = scored[0].model.id;
+
+  assert.equal(recommendModel('knowledge-work').id, expectedWinner);
+  assert.equal(recommendModel('coding').id, expectedWinner);
 });
 
 test('every current model maps to at least one foundational model it descends from', () => {
