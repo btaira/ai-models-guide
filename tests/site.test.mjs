@@ -69,15 +69,15 @@ test('provenance research selects a model with an inspectable corpus', () => {
 test('frontier open-weight work selects the strongest independently benchmarked option', () => {
   const result = recommendModel('open-frontier');
 
-  assert.equal(result.id, 'kimi-k3');
-  assert.equal(result.aaScore, 57);
+  assert.equal(result.id, 'kimi-k3-1-pro');
+  assert.equal(result.aaScore, 47);
 });
 
 test('agentic knowledge work selects the current independent leader', () => {
   const result = recommendModel('knowledge-work');
 
-  assert.equal(result.id, 'claude-opus-5');
-  assert.equal(result.aaScore, 61);
+  assert.equal(result.id, 'claude-fable-5-2');
+  assert.equal(result.aaScore, 65);
 });
 
 test('a full-corpus claim always provides a corpus or reconstruction link', () => {
