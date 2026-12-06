@@ -67,7 +67,7 @@ export const models = [
     corpus: 'No official model card was found for Grok 4.7; xAI’s developer docs give only a May 2026 knowledge cutoff and API/context specifications, with no named training-data sources.',
     lineage: ['gpt-2', 'chatgpt-launch'],
     lineageNote: 'xAI disclosed Grok-1 as mixture-of-experts, but Grok 4.7’s specific architecture has not been published.',
-    evidenceNote: 'xAI has not published a training-data disclosure for Grok 4.7 that this review could reach; x.ai’s own site blocks automated fetches, so this is based on the developer documentation at docs.grok.com rather than a model-card PDF.',
+    evidenceNote: 'xAI has not published a training-data disclosure for Grok 4.7 that this review could reach; x.ai’s own site blocks automated fetches, so this is based on the developer documentation at docs.grok.com rather than a model-card PDF. Sources also disagree on the company’s current name — the docs call it "SpaceXSI," the API/SDK branding says "xAI," and Artificial Analysis labels it "SpaceXAI" (the name used here); no current source cleanly resolves this, so the developer field is left as is.',
     primaryUrl: 'https://docs.grok.com/developers/grok-4-7',
     primaryLabel: 'Grok 4.7 developer docs',
     researchUrl: 'https://aclanthology.org/2025.naacl-long.99/',
@@ -105,7 +105,7 @@ export const models = [
     corpus: 'Training data "adapted from Gemini 4 Carbon," itself based on Gemini 4 Argon: publicly available web documents, text, code, images, audio and video; downloadable public datasets; crawler data; licensed and controlled user data; workforce-generated and synthetic data, per Argon’s model card.',
     lineage: ['gpt-2', 'chatgpt-launch', 'lamda', 'palm'],
     lineageNote: 'Google names Gemini a direct successor to its LaMDA (dialogue) and PaLM (scale) lineage; MoE use in some variants is reported but not officially confirmed.',
-    evidenceNote: 'Neon’s own model card documents its data by reference back to Carbon and Argon’s cards rather than repeating the disclosure directly; no dataset names, source-file manifest, mixture weights, or corpus download are given at any tier. Google’s Neon launch post and the Carbon model card each report a different Intelligence Index score for their own model (61 vs. 59), which this review did not reconcile.',
+    evidenceNote: 'Neon’s own model card documents its data by reference back to Carbon and Argon’s cards rather than repeating the disclosure directly; no dataset names, source-file manifest, mixture weights, or corpus download are given at any tier. Google’s Neon launch post (61) and the Carbon model card (59) each self-reported a different Intelligence Index score at launch; the live Artificial Analysis leaderboard, checked December 6, 2026, lists Gemini 4 Neon (Xhigh) at 62, matching the score used here.',
     primaryUrl: 'https://deepmind.google/models/model-cards/gemini-4-neon/',
     primaryLabel: 'Gemini 4 Neon model card',
     researchUrl: 'https://www.nber.org/papers/w33598',
@@ -320,11 +320,16 @@ export const advisorChoices = [
   { priority: 'coding', icon: 'CD', label: 'Agentic coding', detail: 'Build and debug' },
   { priority: 'provenance', icon: 'PR', label: 'Training provenance', detail: 'Inspectable corpus' },
   { priority: 'open-frontier', icon: 'OF', label: 'Open frontier', detail: 'Top open weights' },
-  { priority: 'open-engineering', icon: 'EN', label: 'Open engineering', detail: 'MIT-licensed weights' },
+  { priority: 'open-engineering', icon: 'EN', label: 'Open engineering', detail: 'Open-weight coding' },
   { priority: 'multilingual', icon: 'ML', label: 'Multilingual', detail: 'Transparent data' },
   { priority: 'multimodal', icon: 'MM', label: 'Multimodal', detail: 'Long context' },
-  { priority: 'budget', icon: '$', label: 'Budget', detail: 'Capable and efficient' }
+  { priority: 'budget', icon: '$', label: 'Budget', detail: 'Lowest cost, open weights' }
 ];
+
+const routeBlurbs = {
+  coding: 'Claude Fable 5.2 (Claude Code harness) is #1 on Scale’s SWE Atlas at 80.55% and #1 on SemiAnalysis’s GDPx software-engineering domain at 24.4% — both long-horizon, real-codebase evals, checked December 6, 2026. It trails on single-shot coding problems, though: on LiveBench coding (oossa.com), GPT-6.2 Astra leads at 91.9 versus Fable 5.2’s 79.2, also checked December 6, 2026. Fable 5.2’s edge looks like sustained agentic engineering work, not quick coding puzzles.',
+  budget: 'DeepSeek V4.1 Flash is picked here for open weights and the lowest absolute cost, not top capability per dollar — it scores 32 on the Intelligence Index. If capability-per-dollar matters more than open weights: GPT-6.2 Sol scores 57 on the Intelligence Index for about $1.01 per task (Artificial Analysis, checked December 6, 2026), and leads on score-per-dollar among the strongest SemiAnalysis GDPx performers, scoring 11.5% for $9.22 a task versus GPT-6.2 Astra’s 19.3% for $46.76 (GDPx, checked December 6, 2026).'
+};
 
 export function renderAdvisorChoices(activePriority = 'knowledge-work') {
   return advisorChoices.map((choice) => `
@@ -355,6 +360,8 @@ const transparencyClasses = {
 function link(url, label) {
   return `<a href="${url}" target="_blank" rel="noreferrer">${label}<span aria-hidden="true"> ↗</span></a>`;
 }
+
+const ROUNDUP_URL = 'https://claude.ai/code/artifact/ddc92c1b-75a1-4102-b889-b344aaa5d767';
 
 function renderModels() {
   const container = document.querySelector('#model-list');
@@ -389,6 +396,7 @@ function renderModels() {
         ${link(model.primaryUrl, model.primaryLabel)}
         ${model.corpusUrl ? link(model.corpusUrl, 'Corpus / reconstruction') : link(model.researchUrl, model.researchLabel)}
         ${link(model.aaUrl, 'Performance source')}
+        ${link(ROUNDUP_URL, 'See benchmarks')}
       </div>
     </article>
   `).join('');
@@ -426,7 +434,7 @@ function renderRecommendation(priority) {
     <div>
       <p class="eyebrow">Recommended route</p>
       <h3>${result.name}</h3>
-      <p>${result.bestFor}</p>
+      <p>${routeBlurbs[priority] ?? result.bestFor}</p>
     </div>
     <div class="advisor-result__meta">
       <span class="${transparencyClasses[result.transparency]}">${result.transparency}</span>
