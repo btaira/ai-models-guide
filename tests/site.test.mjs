@@ -70,13 +70,13 @@ test('frontier open-weight work selects the strongest independently benchmarked 
   const result = recommendModel('open-frontier');
 
   assert.equal(result.id, 'kimi-k3-1-pro');
-  assert.equal(result.aaScore, 47);
+  assert.equal(result.aaScore, 43);
 });
 
 test('agentic knowledge work selects the current independent leader', () => {
   const result = recommendModel('knowledge-work');
 
-  assert.equal(result.id, 'claude-fable-5-2');
+  assert.equal(result.id, 'claude-opus-5-6');
   assert.equal(result.aaScore, 65);
 });
 
