@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
 import * as guide from '../app.mjs';
 
@@ -109,4 +110,16 @@ test('every current model maps to at least one foundational model it descends fr
     }
     assert.ok(model.lineageNote.length > 20, model.name + ' needs a lineage note');
   }
+});
+
+test('version box shows the version, snapshot, unverified count and next refresh', async () => {
+  assert.match(guide.VER, /^v\d+\.\d+$/);
+  const box = guide.renderVersionBox();
+  const unverified = models.filter((model) => /UNVERIFIED/.test(model.evidenceNote)).length;
+  for (const part of [guide.VER, guide.SNAPSHOT, `${unverified} of ${models.length} models`, 'Next refresh']) {
+    assert.ok(box.includes(part), 'version box is missing ' + part);
+  }
+
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('Evidence reviewed ' + guide.SNAPSHOT), 'hero review date and version box disagree');
 });

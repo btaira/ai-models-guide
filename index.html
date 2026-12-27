@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Evidence-based guide to AI model training corpora, transparency, and current model selection.">
   <title>AI Model Evidence Guide</title>
+  <meta name="claude:search" content="A bright, hand-drawn style guide to 12 current AI models: what each developer reveals about its training data, how each scores on the Artificial Analysis Intelligence Index, and which to pick for a given need. Includes an interactive model advisor, evidence cards, a two-page infographic, a 2018 to 2022 history of foundational language models, and the method behind it.">
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +17,7 @@
       color-scheme: light dark;
       --bg: #FFFDF7;
       --navy: #101B45;
+      --line: #101B45;
       --text: #101B45;
       --muted: #33406E;
       --highlight: #FFE34D;
@@ -81,7 +83,19 @@
     .nav-links a { color: var(--text); text-decoration: none; font-weight: 600; font-size: .92rem; }
     .nav-links a:hover { background: linear-gradient(transparent 55%, var(--highlight) 55%); color: var(--navy); }
 
-    header { padding: 4.5rem 0 3.5rem; }
+    /* Version box: version, snapshot, weak spots, next refresh. Filled by app.mjs. */
+    .vb { padding-top: 1.1rem; }
+    .verbar {
+      display: flex; flex-wrap: wrap; gap: 2px; min-height: 2.6rem; overflow: hidden;
+      border: 2px solid var(--line); border-radius: 12px; background: var(--line); font-size: .88rem;
+    }
+    .verbar > span { padding: .45rem .9rem; background: var(--bg); }
+    .verbar .vb-ver { background: var(--lavender); color: var(--navy); font-weight: 700; letter-spacing: .03em; }
+    .verbar .vb-date { font-weight: 700; }
+    .verbar .vb-stale { background: var(--gold); color: var(--navy); font-weight: 600; }
+    .verbar .vb-fresh { flex: 1 1 200px; color: var(--muted); }
+
+    header { padding: 3rem 0 3.5rem; }
     .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 2.5rem; align-items: center; }
     .kicker, .eyebrow {
       margin: 0 0 .5rem; color: var(--link);
@@ -124,7 +138,7 @@
     .principle:nth-child(2) { background: var(--gold); }
     .principle:nth-child(3) { background: var(--mint); }
     .principle strong { display: block; margin-bottom: .45rem; font-family: var(--display); font-size: 1.65rem; line-height: 1.1; }
-    .principle strong::before { content: "¹3  "; color: var(--check); font-family: "DM Sans", sans-serif; font-weight: 700; }
+    .principle strong::before { content: "✓  "; color: var(--check); font-family: "DM Sans", sans-serif; font-weight: 700; }
     .principle p { margin: 0; color: var(--muted); font-size: .95rem; }
 
     .by-numbers {
@@ -311,7 +325,7 @@
     .method-card ul { list-style: none; padding-left: .2rem; }
     .method-card li { position: relative; padding-left: 1.7rem; }
     .method-card li::before {
-      content: "¹3"; position: absolute; left: 0; top: 0;
+      content: "✓"; position: absolute; left: 0; top: 0;
       color: var(--check); font-weight: 700; font-size: 1.1rem; line-height: 1.45;
     }
     .method-card li + li { margin-top: .6rem; }
@@ -339,7 +353,8 @@
       .nav-links { display: none; }
     }
     @media (max-width: 540px) {
-      header { padding-top: 3rem; }
+      header { padding-top: 2rem; }
+      .verbar > span { flex: 1 1 auto; }
       main section { padding: 2.75rem 0; }
       .model-card__top { flex-direction: column; }
       .model-card { min-height: 0; }
@@ -359,6 +374,7 @@
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #101B45;
+        --line: #FFFDF7;
         --text: #FFFDF7;
         --muted: #D8DEF5;
         --link: #A9D6FF;
@@ -385,6 +401,7 @@
       </div>
     </div>
   </nav>
+  <div class="wrap vb"><div class="verbar" id="verbar" role="group" aria-label="Version and data dates"></div></div>
   <header>
     <div class="wrap hero-grid">
       <div>
@@ -535,11 +552,28 @@
       <p class="footer-quote"><span class="hl">&ldquo;A leaderboard winner is not automatically the right model.&rdquo;</span></p>
     </div>
     <div class="wrap footer-inner">
-      <span>AI Model Evidence Guide · researched December 2026</span>
+      <span>AI Model Evidence Guide <span id="ver"></span> · researched December 2026 · <a href="https://github.com/btaira/ai-models-guide/commits/main/" target="_blank" rel="noreferrer">Version history on GitHub ↗</a></span>
       <span>Capability scores are snapshots, not permanent rankings.</span>
     </div>
   </footer>
   <script type="module" src="./app.mjs"></script>
-<script>document.querySelectorAll('[data-download-img]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var img=document.getElementById(a.getAttribute('data-download-img'));var l=document.createElement('a');l.href=img.src;l.download=a.getAttribute('download');l.click();});});</script>
+<script>
+{
+/* Claude's artifact viewer blocks plain downloads, so use its save prompt there; GitHub Pages uses the link. */
+let saver = null;
+window.claude?.use?.('downloads').then((d) => { saver = d; }, () => {});
+document.querySelectorAll('[data-download-img]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  const src = document.getElementById(a.dataset.downloadImg).src;
+  if (saver) {
+    const data = Uint8Array.from(atob(src.split(',')[1]), (c) => c.charCodeAt(0));
+    saver.save({ filename: a.download, data }).catch(() => {});
+    return;
+  }
+  const l = document.createElement('a');
+  l.href = src; l.download = a.download; l.click();
+}));
+}
+</script>
 </body>
 </html>
