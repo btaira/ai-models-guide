@@ -40,9 +40,10 @@
       --max: 1180px;
       --display: "Caveat", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
     }
-    /* Theme chooser: no data-theme = Auto (follow the device). */
-    :root[data-theme="light"] { color-scheme: light; }
-    :root[data-theme="dark"] { color-scheme: dark; }
+    /* Theme chooser: no data-theme = Auto (follow the device, or Claude's own theme in its viewer).
+       !important because that viewer sets color-scheme inline on <html>. */
+    :root[data-theme="light"] { color-scheme: light !important; }
+    :root[data-theme="dark"] { color-scheme: dark !important; }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {

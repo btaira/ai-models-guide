@@ -130,4 +130,8 @@ test('header has the all-sites link, repository link and three-way theme chooser
   assert.match(html, /href="https:\/\/github\.com\/btaira\/ai-models-guide"/);
   for (const theme of ['light', 'dark', 'auto']) assert.ok(html.includes(`<option value="${theme}"`), theme);
   assert.doesNotMatch(html, /prefers-color-scheme/, 'colors must follow data-theme, not only the device');
+  // Claude's artifact viewer sets color-scheme inline on <html>, which beats a normal rule.
+  for (const theme of ['light', 'dark']) {
+    assert.ok(html.includes(`:root[data-theme="${theme}"] { color-scheme: ${theme} !important; }`), theme + ' must override the viewer');
+  }
 });
