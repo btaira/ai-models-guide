@@ -123,3 +123,11 @@ test('version box shows the version, snapshot, unverified count and next refresh
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('Evidence reviewed ' + guide.SNAPSHOT), 'hero review date and version box disagree');
 });
+
+test('header has the all-sites link, repository link and three-way theme chooser', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /href="https:\/\/btaira\.github\.io\/ai-github-pages\/"/);
+  assert.match(html, /href="https:\/\/github\.com\/btaira\/ai-models-guide"/);
+  for (const theme of ['light', 'dark', 'auto']) assert.ok(html.includes(`<option value="${theme}"`), theme);
+  assert.doesNotMatch(html, /prefers-color-scheme/, 'colors must follow data-theme, not only the device');
+});

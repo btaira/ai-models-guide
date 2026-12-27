@@ -1,6 +1,6 @@
 // Version box. Bump VER on every published change; the commit title uses it too.
 // SNAPSHOT is the date the model data was last reviewed, not the date of the release.
-export const VER = 'v1.0';
+export const VER = 'v1.1';
 export const SNAPSHOT = 'December 25, 2026';
 export const NEXT_REFRESH = 'no fixed date';
 
