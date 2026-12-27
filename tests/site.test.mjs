@@ -112,16 +112,19 @@ test('every current model maps to at least one foundational model it descends fr
   }
 });
 
-test('version box shows the version, snapshot, unverified count and next refresh', async () => {
-  assert.match(guide.VER, /^v\d+\.\d+$/);
-  const box = guide.renderVersionBox();
-  const unverified = models.filter((model) => /UNVERIFIED/.test(model.evidenceNote)).length;
-  for (const part of [guide.VER, guide.SNAPSHOT, `${unverified} of ${models.length} models`, 'Next refresh']) {
-    assert.ok(box.includes(part), 'version box is missing ' + part);
-  }
-
+test('version row is in the HTML itself and agrees with the data, footer and script address', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('Evidence reviewed ' + guide.SNAPSHOT), 'hero review date and version box disagree');
+  const row = html.match(/<div class="verbar"[^>]*>(.*?)<\/div>/)[1];
+  const version = row.match(/<span class="vb-ver">v(\d+\.\d+)<\/span>/)[1];
+  const snapshot = row.match(/Data snapshot (\w+ \d+, \d{4})/)[1];
+  const unverified = models.filter((model) => model.evidenceNote.startsWith('UNVERIFIED')).length;
+
+  assert.ok(row.includes(`${unverified} of ${models.length} models:`), 'unverified count is out of date');
+  assert.match(row, /Next refresh: \S/);
+  assert.ok(html.includes('Evidence reviewed ' + snapshot), 'hero review date and version row disagree');
+  assert.ok(html.includes(`<span id="ver">v${version}</span>`), 'footer version differs');
+  // GitHub Pages lets browsers reuse files for 10 minutes, so each version needs its own script address.
+  assert.ok(html.includes(`src="./app.mjs?v=${version}"`), 'script address must carry the version');
 });
 
 test('header has the all-sites link, repository link and three-way theme chooser', async () => {

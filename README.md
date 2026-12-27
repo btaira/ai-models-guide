@@ -6,7 +6,7 @@ A static, evidence-based guide to current AI model capabilities and training-dat
 
 ## Versions
 
-The box at the top of the page shows the version, the data snapshot date, how many models have an unverified training-data disclosure, and the next refresh. `VER`, `SNAPSHOT` and `NEXT_REFRESH` are set at the top of `app.mjs`; the unverified count is computed from the data.
+The box at the top of the page shows the version, the data snapshot date, how many models have an unverified training-data disclosure, and the next refresh. Its text is in `index.html`. On each change, update the version there, in the footer and in the `app.mjs?v=` address, because GitHub Pages lets browsers reuse files for 10 minutes. The tests fail if these, the snapshot date or the unverified count disagree.
 
 - **Minor (v1.0 → v1.1):** a data refresh, a fix, or a small change.
 - **Major (v1.x → v2.0):** a redesign, or a section added or removed.

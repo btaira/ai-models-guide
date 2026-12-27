@@ -1,9 +1,3 @@
-// Version box. Bump VER on every published change; the commit title uses it too.
-// SNAPSHOT is the date the model data was last reviewed, not the date of the release.
-export const VER = 'v1.2';
-export const SNAPSHOT = 'December 25, 2026';
-export const NEXT_REFRESH = 'no fixed date';
-
 export const models = [
   {
     id: 'claude-opus-5-6',
@@ -400,16 +394,6 @@ function link(url, label) {
   return `<a href="${url}" target="_blank" rel="noreferrer">${label}<span aria-hidden="true"> ↗</span></a>`;
 }
 
-export function renderVersionBox() {
-  const unverified = models.filter((model) => model.evidenceNote.startsWith('UNVERIFIED')).length;
-  return [
-    `<span class="vb-ver">${VER}</span>`,
-    `<span class="vb-date">Data snapshot ${SNAPSHOT}</span>`,
-    unverified ? `<span class="vb-stale">${unverified} of ${models.length} models: training-data disclosure unverified</span>` : '',
-    `<span class="vb-fresh">Next refresh: ${NEXT_REFRESH}</span>`
-  ].join('');
-}
-
 function renderModels() {
   const container = document.querySelector('#model-list');
   if (!container) return;
@@ -491,8 +475,6 @@ function renderRecommendation(priority) {
 }
 
 if (typeof document !== 'undefined') {
-  document.querySelector('#verbar').innerHTML = renderVersionBox();
-  document.querySelector('#ver').textContent = VER;
   renderModels();
   renderFoundational();
   const advisor = document.querySelector('#advisor-priorities');
