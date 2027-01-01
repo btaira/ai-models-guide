@@ -178,3 +178,17 @@ test('header has the shared links and a theme chooser that wins over the viewer'
   for (const theme of ['light', 'dark', 'auto']) assert.ok(page.includes(`<option value="${theme}"`), theme);
   for (const theme of ['light', 'dark']) assert.ok(page.includes(`:root[data-theme="${theme}"]{color-scheme:${theme}!important}`), theme);
 });
+
+test('every ranking has a source, a confidence and rows, and the page counts them right', () => {
+  const cards = data.boards.flatMap((b) => b.cards);
+  for (const c of cards) {
+    assert.match(c.url, /^https:\/\//, c.t);
+    assert.match(c.conf, /\d+%/, c.t);
+    assert.ok(c.rows.length >= 1 && c.rows.every(([name, value]) => name && Number.isFinite(value)), c.t);
+  }
+  assert.ok(page.includes(`${cards.length} rankings from ${data.boards.length} sources`));
+});
+
+test('no link points at a retired site', () => {
+  assert.doesNotMatch(page, /href="[^"]*ai-cost-index/);
+});

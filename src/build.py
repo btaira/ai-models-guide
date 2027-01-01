@@ -1,5 +1,6 @@
 """Builds ../index.html: page_kit shell + data.py + four painted drawings. See the README for how to run it."""
-VERSION = "v2.0"
+VERSION = "v2.1"
+import datetime as dt
 import json
 import re
 
@@ -18,7 +19,10 @@ assert (len(D.models), len(scored), len(best)) == (27, 25, 7) and round(times, 1
 tr = {k: sum(m["tr"] == k for m in D.models) for k in ("Full corpus", "Partly published", "Categories only", "Minimal disclosure", "Not reviewed")}
 cards = [c for x in D.boards for c in x["cards"]]
 skill = sum(c["skill"] for c in cards)
-assert skill == 28
+low = sum(int(re.sub(r"\D", "", c["conf"])) < 80 for c in cards)
+ada = sum(D.base(c["rows"][0][0]) == "GPT-Ada" for c in cards)
+read = dt.datetime.strptime(D.READ, "%b %d, %Y")
+sunday = read + dt.timedelta(days=6 - read.weekday() or 7)  # the weekly rankings refresh runs on Sundays
 unsure = [m["n"] for m in D.models if m["q"]]
 priced = [m for m in D.models if m["i"] is not None]
 todo = [m["n"] for m in D.models if m["tr"] == "Not reviewed"]
@@ -28,7 +32,7 @@ N, NS = len(D.models), len(scored)
 
 arts = [
     art.garden([(short[n], M[n]["s"], M[n]["c"]) for n in short]),
-    art.fair([(D.top[0][0].replace("Claude ", ""), D.top[0][1]), (D.top[1][0].replace("Claude ", ""), D.top[1][1]), (D.top[2][0].replace("Gemini 4 ", ""), D.top[2][1])]),
+    art.fair([(re.sub("^(Claude|Gemini 4|Muse) ", "", n), k) for n, k in D.top[:3]], skill),
     art.bed([("Mistral 5 Nano", D.HOME["Mistral 5 Nano"][0]), ("Glimmer", D.HOME["Muse Glimmer 1.5"][0])]),
     art.seeds([(tr["Full corpus"], "full", "corpus", 3), (tr["Partly published"], "partly", "published", 4), (tr["Categories only"], "categories", "only", 2), (tr["Minimal disclosure"], "minimal", "detail", 1)]),
 ]
@@ -77,14 +81,13 @@ labels = f"""{pk.heading("Read the Training Label", "Training Label")}{pk.art(sv
 <details><summary>Ten older models they grew from, 2018 to 2022</summary><ul class="found">{"".join(f'<li><b>{f["y"]}</b> <a href="{pk.esc(f["u"])}">{pk.esc(f["n"])}</a>: {pk.esc(f["now"])}</li>' for f in D.found)}</ul></details>
 <p class="small">Each model’s ancestors, ways researchers probe hidden training data, and the two-page infographic are in the <a href="{OLD}">December 25 edition</a>.</p>"""
 
-rows = [("Score, cost, time, context", "Artificial Analysis v5.1.1", "Dec 31", 1, ""), ("Token prices, 17 models", "Each vendor’s own page", "Dec 31", (2, 3, 4, 5), ""),
-        ("Kimi K3.1 Pro, Ling prices", "Other platforms, in dollars", "Dec 31", 6, "warn"), ("Rankings", f"{len(D.boards)} leaderboards", "Dec 27", 10, ""),
-        (f"Training data, {new} models", "Vendor cards", "Dec 31", 12, ""), ("Training data, the rest", "Vendor disclosures", "Dec 25", 11, ""), ("Home speeds and sizes", "Community tests, mixed setups", "Dec 31", (7, 8), "warn")]
+rows = [("Score, cost, time, context", "Artificial Analysis v5.1.1", "Dec 31, 2026", 1, ""), ("Token prices, 17 models", "Each vendor’s own page", "Dec 31, 2026", (2, 3, 4, 5), ""),
+        ("Kimi K3.1 Pro, Ling prices", "Other platforms, in dollars", "Dec 31, 2026", 6, "warn"), ("Rankings", f"{len(D.boards)} leaderboards", D.READ, 10, ""),
+        (f"Training data, {new} models", "Vendor cards", "Dec 31, 2026", 12, ""), ("Training data, the rest", "Vendor disclosures", "Dec 25, 2026", 11, ""), ("Home speeds and sizes", "Community tests, mixed setups", "Dec 31, 2026", (7, 8), "warn")]
 fresh = f"""{pk.heading("How Fresh Is Each Number?", "Fresh")}
 <p>Each kind of number goes stale at its own pace, so each keeps its own date. Yellow rows need work first.</p>
-<table id="ages" class="ages"><thead><tr><th scope="col">Number</th><th scope="col">Read from</th><th scope="col">Last read, 2026</th></tr></thead><tbody>{"".join(f'<tr class="{w}"><th scope="row">{a}</th><td>{b}{ref(*(r if isinstance(r, tuple) else (r,)))}</td><td>{c}</td></tr>' for a, b, c, r, w in rows)}</tbody></table>
-<ul class="found">{"".join(f"<li>{x}</li>" for x in ["Moonshot and Ant list these two prices in yuan on their own pages.", "June scores are left out: they used index v4.0, a different scale.", "8 of 59 rankings are under 80% confidence.", "GPT-Ada leads several boards but has no public price, so it is not in the list.", "Best buys were also checked against 15 AA models not listed here. A few AA rows could not be read."])}</ul>"""
-assert sum(int(re.sub(r"\D", "", c["conf"])) < 80 for c in cards) == 8
+<table id="ages" class="ages"><thead><tr><th scope="col">Number</th><th scope="col">Read from</th><th scope="col">Last read</th></tr></thead><tbody>{"".join(f'<tr class="{w}"><th scope="row">{a}</th><td>{b}{ref(*(r if isinstance(r, tuple) else (r,)))}</td><td>{c}</td></tr>' for a, b, c, r, w in rows)}</tbody></table>
+<ul class="found">{"".join(f"<li>{x}</li>" for x in ["Moonshot and Ant list these two prices in yuan on their own pages.", "June scores are left out: they used index v4.0, a different scale.", f"{low} of {len(cards)} rankings are under 80% confidence.", *([f"GPT-Ada leads {ada} {'ranking' if ada == 1 else 'rankings'} but has no public price, so it is not in the list."] if ada else []), "Best buys were also checked against 15 AA models not listed here. A few AA rows could not be read."])}</ul>"""
 
 html = pk.page(
     title="Which Model Should I <mark>Pick</mark>?", tab="Model guide", edition="Model guide",
@@ -104,12 +107,12 @@ html = pk.page(
         'Kimi K3.1 Pro in dollars from <a href="https://www.orcarouter.ai/blog/kimi-k3-1-pro-vs-deepseek-v4-1-pro">OrcaRouter</a>; <a href="https://platform.kimi.com/">Moonshot</a> lists ¥13 in and ¥68 out. Ling in dollars from ZenMux, shown on <a href="https://developer.ant-ling.com/en/docs/models/price/">Ant’s price page</a>; Ant charges ¥2.20 and ¥8.80.',
         '<a href="https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/README.md">Strix Halo Guide</a>: Qwen4, Dec 6, 2026; size from <a href="https://ollama.com/cabalbl4/qwen4-35b-a3b:q4_K_M">an Ollama package</a>, vision part included. Mistral 5 Nano from <a href="https://localaimaster.com/blog/mistral-5-nano-local-setup">Local AI Master</a>, with other results from <a href="https://www.pondhouse-data.com/blog/mistral-5-nano-nemochonk-local-benchmark">Pondhouse</a> and <a href="https://kingy.ai/blog/mistral-5-nano-strix-halo/">Kingy</a>.',
         '<a href="https://github.com/nabe2030/muse-glimmer-1.5-ryzen-ai-max-395">Muse Glimmer 1.5 on Ryzen AI Max+ 395</a>, published Dec 21 to 22, 2026. Inkling 2 Mini and Nemotron from <a href="https://github.com/Graphene-Lab/Ryzen-AI-Max-395-SUPERFAST">Graphene Lab</a>; gpt-oss from <a href="https://github.com/huppiflupp/strix-halo-llm-speeds">strix-halo-llm-speeds</a>.',
-        '<a href="https://github.com/btaira/ai-cost-index">AI Cost Index</a>, June 2026: bill formula. ZBook price set to $4,200 on Dec 31, 2026.',
-        '<a href="https://github.com/btaira/ai-leaderboard-roundup">AI Leaderboard Roundup v1.3</a>, Dec 27, 2026: all 59 rankings, with their notes and confidence.',
+        'Bill formula: ZBook price ÷ months of use, against list price × tokens, from Brent’s earlier AI Cost Index (June 2026). ZBook price set to $4,200 on Dec 31, 2026.',
+        f"Rankings, read {D.READ}: " + ", ".join(f'<a href="{pk.esc(x["url"])}">{pk.esc(x["n"])}</a>' for x in D.boards) + ". Each card shows its own source, date and confidence.",
         f'<a href="{OLD}">AI Model Evidence Guide v1.3</a>, Dec 25, 2026: licenses for 12 models and training data for 11 of them.',
         f'Training-data check, Dec 31, 2026: {new} models. The vendor documents are linked on each model’s card.',
     ],
-    version=VERSION, date="Scores, costs and prices read December 31, 2026", weak=f"{len(unsure)} of {N} training-data ratings are unconfirmed", next_="refresh, no fixed date",
+    version=VERSION, date="Scores, costs and prices read December 31, 2026", weak=f"{len(unsure)} of {N} training-data ratings are unconfirmed", next_=f"rankings refresh on Sunday, {sunday:%B} {sunday.day}, {sunday.year}",
     github="https://github.com/btaira/ai-models-guide",
 )
 CSS = """
@@ -146,7 +149,7 @@ select,input[type=search],input[type=number]{font:inherit;font-weight:400;min-he
 """
 JS = open("app.js", encoding="utf8").read()
 HOT = open("hot.html", encoding="utf8").read()
-search = f"Guide to {N} AI models. Pick a priority such as best value, agentic coding or models that run on a ZBook and get three suggestions, sort one comparison table, open everything known on one model, browse 59 leaderboard rankings, and compare a monthly cloud bill with a ZBook laptop. Hand-drawn watercolor garden style, light and dark."
+search = f"Guide to {N} AI models. Pick a priority such as best value, agentic coding or models that run on a ZBook and get three suggestions, sort one comparison table, open everything known on one model, browse {len(cards)} leaderboard rankings, and compare a monthly cloud bill with a ZBook laptop. Hand-drawn watercolor garden style, light and dark."
 html = html.replace("<title>Model guide</title>", f'<title>Model guide</title>\n<meta name="claude:search" content="{pk.esc(search)}">', 1)
 html = html.replace("</style>\n</head>", CSS + "</style>\n</head>", 1)
 nav = "".join(f'<a href="#{i}">{t}</a>' for i, t in (("pick", "Pick"), ("compare", "Compare"), ("model", "One model"), ("boards", "Leaderboards"), ("bill", "Cloud or ZBook"), ("data", "Training data"), ("fresh", "Freshness")))
@@ -157,3 +160,7 @@ a, b = f"<footer><span>{VERSION}</span>", "https://github.com/btaira/ai-models-g
 assert html.count(a) == 1
 html = html.replace(a, f'<footer><span id="ver">{VERSION}</span><a href="{b}">Version history</a>')
 pk.write("../index.html", html, arts, "This page is a tool, so the poster targets for words, digits and panel count were not used.")
+for n, v, key in D.boards[0]["cards"][0]["rows"]:  # the newest index scores against the model list
+    if key not in M or M[key]["s"] != round(v):
+        print("CHECK: the Intelligence Index ranking has", n, v, "but the model list has", M[key]["s"] if key in M else "no such model")
+print("version", VERSION, "| rankings read", D.READ, "|", len(cards), "rankings,", skill, "skill,", low, "under 80% | podium", D.top[:3])

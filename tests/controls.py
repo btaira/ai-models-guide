@@ -20,8 +20,8 @@ with sync_playwright() as p:
     for m,w in {"Gemini 4 Helium":"Categories only","GPT-6.2 Sol":"Minimal disclosure","Kimi K3.1 Pro":"Categories only, unconfirmed","Qwen4 Max":"Minimal disclosure, unconfirmed"}.items():
         g.select_option("#who",m); c=g.inner_text("#card"); assert w in c and "Read Dec 31, 2026" in c,(m,c)
     n=0
-    for i in range(8): g.check(f"#src-{i}",force=True); n+=g.locator("#cards article").count()
-    assert n==59; assert g.input_value("#price")=="4200"; print("default:",g.inner_text("#verdict")); g.fill("#tout","20"); print(g.inner_text("#verdict")); print(g.inner_text("#local tbody").replace("\n"," | "))
+    for i in range(g.locator("#srcs input").count()): g.check(f"#src-{i}",force=True); n+=g.locator("#cards article").count()
+    assert f"{n} rankings from" in g.inner_text("#boards"),n; assert g.input_value("#price")=="4200"; print("default:",g.inner_text("#verdict")); g.fill("#tout","20"); print(g.inner_text("#verdict")); print(g.inner_text("#local tbody").replace("\n"," | "))
     g.fill("#tin","0"); g.fill("#tout","0"); g.fill("#price",""); assert "NaN" not in g.inner_text("#bill") and "Infinity" not in g.inner_text("#bill"); print("zero case:",g.inner_text("#verdict"))
     assert not err,err
-    print("59 rankings, no script errors")
+    print(n,"rankings, no script errors")

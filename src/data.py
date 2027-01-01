@@ -1,6 +1,7 @@
 """One record per model, joined from the three repos plus the December 31 re-read. build.py puts it in the page."""
 import json, re
-B = json.load(open("boards.json")); G = {m["name"]: m for m in json.load(open("guide.json"))["models"]}
+RANK = json.load(open("boards.json")); B, READ = RANK["sources"], RANK["read"]  # READ: date of the last rankings refresh
+G = {m["name"]: m for m in json.load(open("guide.json"))["models"]}
 FOUND = json.load(open("guide.json"))["found"]
 # Artificial Analysis models table, copy retrieved 2026-12-31 05:16 UTC: score, $/task, minutes/task, s to first token, context
 AA = """Claude Opus 5.6|Anthropic|Max|65|11.54|27.1|166.69|1M|4|20

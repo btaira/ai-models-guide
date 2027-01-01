@@ -82,9 +82,9 @@ def garden(rows):
     return s
 
 
-def fair(rows):
+def fair(rows, skill):
     """rows: (name, first places). Pumpkin area is the count."""
-    s = Art("fair", 360, 262, "County fair table. Pumpkins sized by how many of 28 skill boards each model leads: " + ", ".join(f"{a} {b}" for a, b in rows) + ".", 9, 2.4, 19)
+    s = Art("fair", 360, 262, f"County fair table. Pumpkins sized by how many of {skill} skill boards each model leads: " + ", ".join(f"{a} {b}" for a, b in rows) + ".", 9, 2.4, 19)
     s.wash([(6, 20), (120, 8), (250, 18), (354, 10), (354, 150), (180, 166), (6, 152)], "sky", .42, .1, loose=1.3, spl=4)
     line = [(4, 18), (90, 40), (180, 46), (270, 40), (356, 18)]
     s.ink(line, 1.3)

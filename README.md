@@ -4,7 +4,7 @@ Which AI model should I pick? One page with the score, cost, speed, license and 
 
 **[Open the page](https://btaira.github.io/ai-models-guide/)** · the same page is kept as a private Claude artifact.
 
-It merges three sites: this repo's AI Model Evidence Guide, [AI Leaderboard Roundup](https://github.com/btaira/ai-leaderboard-roundup) and [AI Cost Index](https://github.com/btaira/ai-cost-index). Those two sites are still live and unchanged.
+It merges three sites: this repo's AI Model Evidence Guide, AI Cost Index (retired December 31, 2026) and [AI Leaderboard Roundup](https://github.com/btaira/ai-leaderboard-roundup), which is no longer refreshed.
 
 ## Files
 
@@ -13,8 +13,9 @@ It merges three sites: this repo's AI Model Evidence Guide, [AI Leaderboard Roun
 | `index.html` | The page. Built, so do not edit it by hand |
 | `src/data.py` | Scores, costs, prices, home speeds and training-data ratings. Most updates happen here |
 | `src/build.py`, `src/app.js`, `src/art.py` | Page text and layout, controls, drawings |
-| `src/boards.json`, `src/guide.json` | Rankings and older evidence, written by `src/extract.mjs` |
-| `v1.3.html`, `app.mjs` | The December 25 edition, kept for its infographic, lineage and research methods. `app.mjs` also feeds `guide.json` |
+| `src/boards.json` | The leaderboard rankings and the date they were read. A scheduled task updates this file every Sunday |
+| `src/guide.json` | Training-data evidence and history from the December 25 edition |
+| `v1.3.html`, `app.mjs` | The December 25 edition, kept for its infographic, lineage and research methods |
 
 ## Versions
 
@@ -23,7 +24,7 @@ The box at the top shows the version, the date the numbers were read, and how ma
 - **Minor (v2.0 → v2.1):** a data refresh, a fix, or a small change.
 - **Major (v2.x → v3.0):** a redesign, or a section added or removed.
 
-The [commit history](https://github.com/btaira/ai-models-guide/commits/main/) is the changelog: one commit per version, titled `v2.0: what changed`. Every update goes to both GitHub and the Claude artifact.
+The [commit history](https://github.com/btaira/ai-models-guide/commits/main/) is the changelog: one commit per version, titled `v2.1: what changed`. Every update goes to both GitHub and the Claude artifact.
 
 ## Build and test
 
