@@ -1,5 +1,5 @@
 """Builds ../index.html: page_kit shell + data.py + four painted drawings. See the README for how to run it."""
-VERSION = "v2.2"
+VERSION = "v2.3"
 import datetime as dt
 import json
 import re
@@ -154,7 +154,7 @@ html = html.replace("<title>Model guide</title>", f'<title>Model guide</title>\n
 html = html.replace("</style>\n</head>", CSS + "</style>\n</head>", 1)
 nav = "".join(f'<a href="#{i}">{t}</a>' for i, t in (("pick", "Pick"), ("compare", "Compare"), ("model", "One model"), ("boards", "Leaderboards"), ("bill", "Cloud or ZBook"), ("data", "Training data"), ("fresh", "Freshness")))
 html = html.replace("</header>\n<main>", f'</header>\n<nav class="jump" aria-label="Sections">{nav}</nav>\n<main>', 1)
-blob = json.dumps(dict(models=D.models, boards=D.boards), ensure_ascii=False).replace("</", "<\\/")
+blob = json.dumps(dict(models=D.models, boards=D.boards, read=D.READ), ensure_ascii=False).replace("</", "<\\/")
 html = html.replace("</body>", f"<script>\n{{\nconst DATA={blob};\n{JS}\n}}\n</script>\n{HOT}\n</body>", 1)
 a, b = f"<footer><span>{VERSION}</span>", "https://github.com/btaira/ai-models-guide/commits/main/"
 assert html.count(a) == 1
