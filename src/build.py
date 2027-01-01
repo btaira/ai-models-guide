@@ -1,5 +1,5 @@
 """Builds ../index.html: page_kit shell + data.py + four painted drawings. See the README for how to run it."""
-VERSION = "v2.5"
+VERSION = "v2.6"
 import datetime as dt
 import json
 import re
@@ -57,7 +57,7 @@ compare = pk.heading(f"Compare All {N}", f"All {N}") + f"""
 <figure class="plot"><svg id="plot" role="img" aria-label="Score against cost per task for {NS} models"></svg></figure>
 <div class="opts"><label for="find">Find a model <input id="find" type="search" placeholder="Gemini, Meta, MIT"></label><span id="shown" class="small"></span></div>
 <div class="scroll"><table id="grid"><thead></thead><tbody></tbody></table></div>
-<p class="small">Select a heading to sort. Select a name to see everything on that model.</p>"""
+<p class="small">Select a heading to sort. Select a name to see everything on that model. {sum("hf" in m for m in D.models)} models here have a Hugging Face card; the rest are closed or not out yet.{ref(13)}</p>"""
 
 one = pk.heading("Everything on One Model", "One Model") + """
 <div class="opts"><label for="who">Model <select id="who"></select></label></div><div id="card" class="one"></div>"""
@@ -113,6 +113,7 @@ html = pk.page(
         f"Rankings, read {D.READ}: " + ", ".join(f'<a href="{pk.esc(x["url"])}">{pk.esc(x["n"])}</a>' for x in D.boards) + ". Each card shows its own source, date and confidence.",
         f'<a href="{OLD}">AI Model Evidence Guide v1.3</a>, Dec 25, 2026: licenses for 12 models and training data for 11 of them.',
         f'Training-data check, Dec 31, 2026: {new} models. The vendor documents are linked on each model’s card.',
+        'Hugging Face model cards, each in the maker’s own account, confirmed Jan 1, 2027. Kimi K3.2 Flash has none from Moonshot yet; the copies by other users are not official.',
     ],
     version=VERSION, date="Scores, costs and prices read December 31, 2026", weak=f"{len(unsure)} of {N} training-data ratings are unconfirmed", next_=f"rankings refresh on Sunday, {sunday:%B} {sunday.day}, {sunday.year}",
     github="https://github.com/btaira/ai-models-guide",

@@ -100,6 +100,20 @@ with sync_playwright() as p:
     assert g.locator("#grid tbody tr").count() == 3, g.inner_text("#shown")
     g.fill("#find", "")
 
+    # Hugging Face cards: in the table for every model that has one, and on the model's own card
+    cards = {m["n"]: m["hf"] for m in D.models if "hf" in m}
+    shown = g.eval_on_selector_all("#grid tbody tr", "e=>e.map(r=>[r.querySelector('.nm').textContent,r.querySelector('a.hf')?.href]).filter(x=>x[1])")
+    assert dict(shown) == cards, (shown, "expected", cards)
+    for m in D.models:
+        g.select_option("#who", m["n"])
+        link = g.locator("#card a.hf")
+        if m["n"] in cards:
+            assert link.get_attribute("href") == cards[m["n"]], m["n"]
+        else:
+            assert link.count() == 0 and "No Hugging Face card" in g.inner_text("#card"), m["n"]
+    assert g.locator("#local a.hf").get_attribute("href") == "https://huggingface.co/openai/gpt-oss-120b"
+    print(len(cards), "Hugging Face cards linked")
+
     # One model: each section keeps its own date, so each is checked on its own
     g.click('#grid [data-model="Grok 4.7"]'), g.wait_for_timeout(700)
     assert g.input_value("#who") == "Grok 4.7" and "Beaten" in g.inner_text("#card")

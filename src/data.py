@@ -35,6 +35,10 @@ RIVALS = [("MiniMax-M4", 43, 1.80), ("SubQ Savant 1.5", 38, .92), ("Mistral 5 Fl
 # Fits in 96 GB: file size in GB, plain tokens a second on a Ryzen AI Max+ 395 with 128 GB
 HOME = {"Mistral 5 Nano": (53, 31), "Muse Glimmer 1.5": (16, 13.2), "Qwen4 35B-A3B": (36, 49.8), "Inkling 2 Mini": (18, 29.5), "Nemotron 3.5 Super VL": (66, 30.1)}
 OPEN = {"Mistral 5 Nano": "Mistral license", "Qwen4 35B-A3B": "Apache 2.0", "Inkling 2 Mini": "Apache 2.0", "Nemotron 3.5 Super VL": "OpenMDW 1.1"}
+# Model cards on Hugging Face, each in the maker's own account. Confirmed January 1, 2027. Closed models have none.
+HF = {"Kimi K3.1 Pro": "moonshotai/Kimi-K3.1-Pro", "Ling-3.3-flash": "inclusionAI/Ling-3.3-flash", "DeepSeek V4.1 Flash 1214": "deepseek-ai/DeepSeek-V4.1-Flash-1214", "GLM-5.4": "zai-org/GLM-5.4",
+      "Muse Glimmer 1.5": "meta-models/Muse-Glimmer-1.5-30B", "Mistral 5 Nano": "mistralai/NemoChonk-Nano-95B-A7B-Preview", "Qwen4 35B-A3B": "Qwen/Qwen4-35B-A3B", "Inkling 2 Mini": "thinkingmachines/Inkling-2-Mini",
+      "Nemotron 3.5 Super VL": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16", "OLMo 3.1 32B Instruct": "allenai/Olmo-3.1-32B-Instruct", "Apertus 1.5 70B": "swiss-ai/Apertus-v1.5-70B"}
 ALIAS = {"Qwen4-Max": "Qwen4 Max", "Muse Wonder 1.0": "Muse Wonder"}
 base = lambda n: ALIAS.get(re.sub(r"\s*\(.*?\)", "", n).strip(), re.sub(r"\s*\(.*?\)", "", n).strip())
 num = lambda v: float(v) if v else None
@@ -81,6 +85,7 @@ for m in models:
         m["ev"] = dict(corpus=what, note=note, links=links, read="Dec 31, 2026")
     elif g: m["ev"] = dict(corpus=g["corpus"], note=g["evidenceNote"], best=g["bestFor"], links=[[g["primaryUrl"], g["primaryLabel"]], [g["corpusUrl"], "Corpus or rebuild files"] if g["corpusUrl"] else [g["researchUrl"], g["researchLabel"]]], read="Dec 25, 2026")
     if m["n"] in HOME: m["home"] = HOME[m["n"]]
+    if m["n"] in HF: m["hf"] = "https://huggingface.co/" + HF[m["n"]]
     r = [x for x in models if x["s"] is not None and x is not m and m["s"] is not None and x["c"] <= m["c"] and x["s"] >= m["s"] and (x["c"] < m["c"] or x["s"] > m["s"])]
     m["front"] = m["s"] is not None and not r and not any(c <= m["c"] and s >= m["s"] for _, s, c in RIVALS)
     m["beat"] = min(r, key=lambda x: (-x["s"], x["c"]))["n"] if r else ""

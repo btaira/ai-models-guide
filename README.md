@@ -11,7 +11,7 @@ It merges three sites: this repo's AI Model Evidence Guide, AI Cost Index (retir
 | File | What it is |
 |---|---|
 | `index.html` | The page. Built, so do not edit it by hand |
-| `src/data.py` | Scores, costs, prices, home speeds and training-data ratings. Most updates happen here |
+| `src/data.py` | Scores, costs, prices, home speeds, training-data ratings and Hugging Face addresses. Most updates happen here |
 | `src/build.py`, `src/app.js`, `src/art.py` | Page text and layout, controls, drawings |
 | `src/boards.json` | The leaderboard rankings and the date they were read. A scheduled task updates this file every Sunday |
 | `src/guide.json` | Training-data evidence and history from the December 25 edition |

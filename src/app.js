@@ -6,6 +6,8 @@ const isOpen = m => m.acc.startsWith('Open');
 const says = { 'Full corpus': 'Full training corpus published', 'Partly published': 'Much of its training data is published', 'Categories only': 'Names its data types only', 'Minimal disclosure': 'Says little about its training data', 'Not reviewed': 'Training data not reviewed yet' };
 const nameBtn = n => `<button class="nm" type="button" data-model="${esc(n)}">${esc(n)}</button>`;
 
+const hfLink = (url, name, text) => `<a class="hf" href="${esc(url)}" aria-label="${esc(text)}, ${esc(name)}">${esc(text)}</a>`;
+
 /* Pick: each priority is one plain rule over the joined list */
 const board = t => DATA.boards.find(b => b.n === 'SemiAnalysis GDPx').cards.find(c => c.t === t);
 const viaBoard = t => ({ list: () => board(t).rows.filter(r => r[2]).map(r => by[r[2]]), show: m => board(t).rows.find(r => r[2] === m.n)[1] + '%', card: board(t) });
@@ -62,7 +64,7 @@ const grid = () => {
     return dir * (typeof x === 'string' ? x.localeCompare(y) : x - y) || (b.s ?? 0) - (a.s ?? 0);
   });
   $('grid').tHead.innerHTML = '<tr>' + COLS.map(([k, t]) => `<th scope="col"${k === sort ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-sort="${k}">${t}</button></th>`).join('') + '</tr>';
-  $('grid').tBodies[0].innerHTML = rows.map(m => `<tr><th scope="row">${nameBtn(m.n)}${m.front ? ' <span class="bb">best buy</span>' : ''}</th><td>${cell(m.s)}</td><td>${cell(m.c == null ? null : usd(m.c))}</td><td>${cell(m.t)}</td><td>${cell(m.f == null ? null : Math.round(m.f))}</td><td>${cell(m.i == null ? null : `${m.i} / ${m.o}`)}</td><td>${esc(m.acc)}</td><td>${esc(m.tr)}${m.q ? ', unconfirmed' : ''}</td></tr>`).join('');
+  $('grid').tBodies[0].innerHTML = rows.map(m => `<tr><th scope="row">${nameBtn(m.n)}${m.front ? ' <span class="bb">best buy</span>' : ''}</th><td>${cell(m.s)}</td><td>${cell(m.c == null ? null : usd(m.c))}</td><td>${cell(m.t)}</td><td>${cell(m.f == null ? null : Math.round(m.f))}</td><td>${cell(m.i == null ? null : `${m.i} / ${m.o}`)}</td><td>${esc(m.acc)}${m.hf ? ' ' + hfLink(m.hf, m.n, 'HF card') : ''}</td><td>${esc(m.tr)}${m.q ? ', unconfirmed' : ''}</td></tr>`).join('');
   $('shown').textContent = q ? `${rows.length} of ${L.length} models` : '';
 };
 $('grid').addEventListener('click', e => {
@@ -81,7 +83,7 @@ const card = () => {
   const n1 = seen.filter(x => x[0] === 1).length;
   const stat = (v, t) => `<span><b>${v}</b>${t}</span>`;
   $('card').innerHTML = `<div><h3>What it costs</h3>${m.s == null ? '<p>Artificial Analysis has no score or cost for this model.</p>' : `<div class="stats">${stat(m.s, 'score')}${stat(usd(m.c), 'a task')}${stat(m.t, 'minutes a task')}${stat(m.ctx, 'tokens of context')}</div><p>${m.front ? '<b>Best buy:</b> no cheaper model scores as high.' : `<b>Beaten:</b> ${esc(m.beat)} costs ${usd(by[m.beat].c)} a task and scores ${by[m.beat].s}.`}</p>`}
-  <p>${m.i == null ? 'No token price here.' : `$${m.i} in and $${m.o} out per million tokens.`}</p>${m.home ? `<p>On a ZBook-class PC: ${m.home[0]} GB, about ${m.home[1]} tokens a second.</p>` : ''}<p>${esc(m.dev)}${m.set ? `, ${m.set} effort` : ''}. ${esc(m.acc)}.</p><p class="on">Read Dec 31, 2026</p></div>
+  <p>${m.i == null ? 'No token price here.' : `$${m.i} in and $${m.o} out per million tokens.`}</p>${m.home ? `<p>On a ZBook-class PC: ${m.home[0]} GB, about ${m.home[1]} tokens a second.</p>` : ''}<p>${esc(m.dev)}${m.set ? `, ${m.set} effort` : ''}. ${esc(m.acc)}.</p><p>${m.hf ? hfLink(m.hf, m.n, 'Model card on Hugging Face') : 'No Hugging Face card, because the weights are not published.'}</p><p class="on">Read Dec 31, 2026</p></div>
   <div><h3>Where it places</h3><p>${seen.length ? `In ${seen.length} top fives, first in ${n1}.` : 'In no top five right now.'}</p><ul>${seen.slice(0, 7).map(x => `<li><b>#${x[0]}</b> ${esc(x[1])}, ${esc(x[2])}</li>`).join('')}</ul>${seen.length > 7 ? `<details><summary>${seen.length - 7} more</summary><ul>${seen.slice(7).map(x => `<li><b>#${x[0]}</b> ${esc(x[1])}, ${esc(x[2])}</li>`).join('')}</ul></details>` : ''}<p class="on">Read ${DATA.read}. Includes cost, speed and usage boards.</p></div>
   <div><h3>What it learned from</h3><p><span class="bb" style="margin:0">${esc(m.tr)}${m.q ? ', unconfirmed' : ''}</span></p>${m.ev ? `<p>${esc(m.ev.corpus)}</p><details><summary>What the evidence shows</summary><p>${esc(m.ev.note)}</p></details><p>${m.ev.links.map(([u, t]) => `<a href="${esc(u)}">${esc(t)}</a>`).join(', ')}</p><p class="on">Read ${esc(m.ev.read)}</p>` : '<p>This guide has not checked its training data yet.</p>'}</div>`;
 };
@@ -118,7 +120,7 @@ const bill = () => {
   $('bars').innerHTML = rows.map(r => `<li${r[2] == null ? ' class="home"' : ''}><i style="width:${Math.max(1, r[1] / top * 100)}%"></i><span>${esc(r[0])}${r[2] == null ? '' : ` <span class="on">score ${r[2]}</span>`}</span><b>${money(r[1])}</b></li>`).join('');
   const under = rows.filter(r => r[2] != null && r[1] < home), topUnder = under.slice().sort((a, b) => b[2] - a[2])[0];
   $('verdict').textContent = `The ZBook works out at ${money(home)} a month. ` + (topUnder ? `${under.length} cloud models cost less for this workload, and the strongest of them, ${topUnder[0]}, scores ${topUnder[2]}.` : 'No cloud model here costs less for this workload.');
-  $('local').tBodies[0].innerHTML = HOME.map(([n, s, g, t]) => { const h = tout * 1e6 / t / 3600 / 30.4; return `<tr><th scope="row">${by[n] ? nameBtn(n) : n}</th><td>${s}</td><td>${g}</td><td>${t}</td><td>${h > hours ? `<span class="no">${h.toFixed(1)}, too slow</span>` : h.toFixed(1)}</td></tr>`; }).join('');
+  $('local').tBodies[0].innerHTML = HOME.map(([n, s, g, t]) => { const h = tout * 1e6 / t / 3600 / 30.4; return `<tr><th scope="row">${by[n] ? nameBtn(n) : hfLink('https://huggingface.co/openai/gpt-oss-120b', 'model card on Hugging Face', n)}</th><td>${s}</td><td>${g}</td><td>${t}</td><td>${h > hours ? `<span class="no">${h.toFixed(1)}, too slow</span>` : h.toFixed(1)}</td></tr>`; }).join('');
 };
 
 $('pick').addEventListener('input', picks); $('find').addEventListener('input', grid); $('who').addEventListener('input', card);

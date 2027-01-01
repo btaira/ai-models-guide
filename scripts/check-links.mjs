@@ -74,7 +74,7 @@ async function run() {
   const data = JSON.parse(html.match(/^const DATA=(\{.*\});$/m)[1]);
   const { sources } = JSON.parse(await readFile(new URL('../src/boards.json', import.meta.url), 'utf8'));
   const rankings = collectRankingLinks(sources);
-  const evidence = data.models.flatMap((model) => (model.ev?.links ?? []).map(([url]) => url));
+  const evidence = data.models.flatMap((model) => [...(model.ev?.links ?? []).map(([url]) => url), ...(model.hf ? [model.hf] : [])]);
   const links = [...new Set([
     ...collectLinks(html), ...evidence, ...rankings.reader, ...rankings.data,
     ...collectLinks(older, [...models, ...foundationalModels])

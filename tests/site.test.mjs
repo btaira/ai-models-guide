@@ -271,6 +271,16 @@ test('every training-data rating has evidence and a source link', () => {
   }
 });
 
+test('every open-weights model links to its Hugging Face card, and no other model does', () => {
+  for (const m of data.models) {
+    if (m.acc.startsWith('Open')) assert.match(m.hf ?? '', /^https:\/\/huggingface\.co\/[\w.-]+\/[\w.-]+$/, m.n);
+    else assert.equal(m.hf, undefined, m.n);
+  }
+  const links = data.models.flatMap((m) => m.hf ?? []);
+  assert.equal(new Set(links).size, links.length, 'two models share a card');
+  assert.ok(page.includes(`${links.length} models here have a Hugging Face card`), 'count in the page text');
+});
+
 test('header has the shared links and a theme chooser that wins over the viewer', () => {
   assert.match(page, /href="https:\/\/btaira\.github\.io\/ai-github-pages\/"/);
   assert.match(page, /href="https:\/\/github\.com\/btaira\/ai-models-guide"/);
