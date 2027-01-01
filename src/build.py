@@ -1,5 +1,5 @@
 """Builds ../index.html: page_kit shell + data.py + four painted drawings. See the README for how to run it."""
-VERSION = "v3.1"
+VERSION = "v3.2"
 import datetime as dt
 import json
 import re

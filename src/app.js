@@ -34,8 +34,30 @@ const picks = () => {
   $('skip').textContent = out.length ? `Also in this top 5 but not in the list: ${out.map(x => `${x[0]}, ${x[1]}%`).join('; ')}.` : cap && fit.length < 3 ? 'Models with no published cost are left out when you set a limit.' : '';
 };
 
+/* Names for the dots of a chart: the crowded ones first, each in the nearest free spot. A thin line ties a name to a dot it
+   had to leave. With a limit, a name that only fits badly is left out, unless its dot is on the line. */
+const pen = document.createElement('canvas').getContext('2d');
+const placeNames = (dots, path, [x0, y0, x1, y1], limit = Infinity) => {
+  const put = [], ties = [], clash = (q, u) => q[0] < u[2] && u[0] < q[2] && q[1] < u[3] && u[1] < q[3], inside = ([u, v], z) => u > z[0] && u < z[2] && v > z[1] && v < z[3];
+  const steps = path.flatMap((p, i) => i ? [0, .25, .5, .75, 1].map(f => [path[i - 1][0] + f * (p[0] - path[i - 1][0]), path[i - 1][1] + f * (p[1] - path[i - 1][1]), i]) : []);
+  const crowd = d => dots.reduce((n, e) => n + (Math.hypot((d.x - e.x) / 2.2, d.y - e.y) < 42), 0) + (limit < Infinity && d.on ? 99 : 0);
+  return dots.filter(d => d.main).map(d => { pen.font = (d.on ? 700 : 400) + ' 15px Kalam'; return { d, w: pen.measureText(d.n).width + 4, k: crowd(d) }; }).sort((a, c) => c.k - a.k).map(({ d, w }) => {
+    let best, bad = Infinity;
+    for (const far of [d.R + 4.5, 17, 25, 35, 47, 61, 77, 95, 115]) for (const a of [0, 180, -35, 35, -145, 145, -90, 90, -65, 65, -115, 115]) {
+      const cos = Math.cos(a * Math.PI / 180), x = d.x + cos * far, y = d.y + Math.sin(a * Math.PI / 180) * far, left = cos > .3 ? x : cos < -.3 ? x - w : x - w / 2, q = [left, y - 9, left + w, y + 9];
+      if (q[0] < x0 || q[2] > x1 || q[1] < y0 || q[3] > y1 || put.some(u => clash(q, u))) continue;
+      const ex = Math.max(q[0], Math.min(d.x, q[2])), ey = Math.max(q[1] + 3, Math.min(d.y, q[3] - 3)), tie = far > 20 ? [.2, .35, .5, .65, .8, .95].map(f => [d.x + f * (ex - d.x), d.y + f * (ey - d.y)]) : [];
+      const cost = far + 90 * (put.some(z => tie.some(p => inside(p, z))) + ties.some(p => inside(p, q))) + 200 * dots.filter(e => e.x + e.R + 1 > q[0] && e.x - e.R - 1 < q[2] && e.y + e.R > q[1] && e.y - e.R < q[3]).length
+        + 8 * new Set(steps.filter(p => inside(p, q)).map(p => p[2])).size;
+      if (cost < bad) { bad = cost; best = { q, far, ex, ey, tie }; }
+    }
+    if (!best || (bad > limit && !d.on)) return '';
+    put.push(best.q); ties.push(...best.tie);
+    return `${best.far > 20 ? `<path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)}L${best.ex.toFixed(1)} ${best.ey.toFixed(1)}" style="stroke:var(--mut);stroke-width:1"/>` : ''}<text class="nm-l" x="${(best.q[0] + 1).toFixed(1)}" y="${(best.q[1] + 14).toFixed(1)}"${d.on ? ' style="font-weight:700"' : ''}>${esc(d.n)}</text>`;
+  }).join('');
+};
+
 /* Compare: score against cost, cost on a log scale */
-const TAG = { 'GPT-6 Luna': [12, 5, 'start'], 'Muse Ember 1.1': [0, -14, 'middle'], 'Mistral 5 Nano': [12, 5, 'start'], 'Qwen4 35B-A3B': [-12, 5, 'end'], 'Inkling 2 Mini': [12, 5, 'start'], 'Nemotron 3.5 Super VL': [12, 6, 'start'], 'GPT-6.1 Terra': [-11, 8, 'end'], 'GPT-6.2 Sol': [-11, -4, 'end'], 'Gemini 4 Helium': [12, 5, 'start'], 'Claude Sonnet 5.6': [-6, 27, 'end'], 'GPT-6.3 Astra': [-13, -5, 'end'], 'Claude Opus 5.6': [-11, -9, 'end'], 'Claude Fable 5.2': [4, -13, 'middle'], 'Grok 4.7': [0, 23, 'middle'], 'Grok 5': [-11, -5, 'end'], 'GLM-5.4': [0, 23, 'middle'], 'Muse Glimmer 1.5': [0, 23, 'middle'] };
 const nick = n => n.replace(/^(Claude|Gemini 4|Muse) /, '').replace(' 3.5 Super VL', '').replace(/^GPT-[\d.]+ /, '');
 const draw = () => {
   const s = $('plot'), W = s.clientWidth, H = s.clientHeight;
@@ -44,18 +66,18 @@ const draw = () => {
   const X = c => l + (Math.log10(c) - lo) / (hi - lo) * (W - l - r), Y = v => t + (70 - v) / 60 * (H - t - b);
   const pts = L.filter(m => m.s != null), best = pts.filter(m => m.front).sort(up('c'));
   const wob = (x, y, R, k) => { let d = ''; for (let i = 0; i < 9; i++) { const a = i * .698, q = R * (1 + .13 * Math.sin(i * 2.3 + k)); d += (i ? 'L' : 'M') + (x + q * Math.cos(a)).toFixed(1) + ' ' + (y + q * Math.sin(a)).toFixed(1); } return d + 'Z'; };
+  const names = placeNames(pts.map(m => ({ n: nick(m.n), x: X(m.c), y: Y(m.s), R: m.front ? 9 : 7, on: m.front, main: 1 })), best.map(m => [X(m.c), Y(m.s)]), [l, 22, W - 3, H - b], 45);
   s.setAttribute('viewBox', `0 0 ${W} ${H}`);
   s.innerHTML = `<g style="stroke:var(--mut);stroke-width:1;opacity:.45">${[20, 30, 40, 50, 60].map(v => `<path d="M${l} ${Y(v)}H${W - r}"/>`).join('')}</g>
   <path d="${best.map((m, i) => (i ? 'L' : 'M') + X(m.c).toFixed(1) + ' ' + Y(m.s).toFixed(1)).join('')}" style="fill:none;stroke:var(--ok);stroke-width:2.5;stroke-dasharray:8 6;stroke-linecap:round"/>
   ${pts.map((m, i) => `<path class="dot" data-model="${esc(m.n)}" d="${wob(X(m.c), Y(m.s), m.front ? 9 : 7, i)}" style="fill:var(--${m.front ? 'green' : 'sheet'});stroke:var(--ink);stroke-width:1.8"><title>${esc(m.n)}: score ${m.s}, ${usd(m.c)} a task</title></path>`).join('')}
   <g class="tx">${[20, 30, 40, 50, 60].map(v => `<text x="2" y="${Y(v) + 5}">${v}</text>`).join('')}${[.1, 1, 10].map(c => `<text x="${X(c)}" y="${H - 28}" text-anchor="middle">$${c}</text>`).join('')}
   <text x="2" y="16" class="b">Score</text><text x="${W / 2}" y="${H - 6}" text-anchor="middle" class="b">Cost per task</text>
-  ${pts.filter(m => TAG[m.n] && (W > 600 || !/Sonnet|GLM|35B|Inkling/.test(m.n))).map(m => { const [dx, dy, a] = TAG[m.n]; return `<text x="${X(m.c) + dx}" y="${Y(m.s) + dy + 1}" text-anchor="${a}"${m.front ? ' class="b"' : ''}>${esc(nick(m.n))}</text>`; }).join('')}</g>`;
+${names}</g>`;
 };
 new ResizeObserver(draw).observe($('plot'));
 
 /* Two cost charts rebuilt from Artificial Analysis. Point: n label, s score, c cost, main (named) or not, key = model in this guide */
-const pen = document.createElement('canvas').getContext('2d');
 const price = c => '$' + (c < .1 ? +c.toPrecision(2) : c.toFixed(2));
 const pareto = pts => { let high = -1; return pts.slice().sort((a, b) => a.c - b.c || b.s - a.s).filter(p => p.s > high && (high = p.s, true)); };
 const costChart = (id, pts, o) => {
@@ -68,25 +90,7 @@ const costChart = (id, pts, o) => {
   const X = c => l + (Math.log10(c) - lo) / (hi - lo) * (W - l - r), Y = v => t + (y1 - v) / (y1 - y0) * (H - t - b);
   const dots = pts.filter(p => Math.log10(p.c) >= lo && p.s >= y0).map(p => ({ ...p, x: X(p.c), y: Y(p.s), R: p.main ? 7.5 : 4.5, on: line.includes(p) }));
   const path = line.map(p => [X(p.c), Y(p.s)]);
-  /* names: most crowded points first, each in the nearest free spot; a thin line ties a name to a dot it had to leave */
-  const put = [], ties = [], clash = (q, u) => q[0] < u[2] && u[0] < q[2] && q[1] < u[3] && u[1] < q[3];
-  const crowd = d => dots.reduce((n, e) => n + (Math.hypot((d.x - e.x) / 2.2, d.y - e.y) < 42), 0);
-  const names = dots.filter(d => d.main).map(d => { pen.font = (d.on ? 700 : 400) + ' 15px Kalam'; return { d, w: pen.measureText(d.n).width + 4, k: crowd(d) }; }).sort((a, c) => c.k - a.k).map(({ d, w }) => {
-    let best, bad = Infinity;
-    for (const far of [12, 17, 25, 35, 47, 61, 77, 95, 115]) for (const a of [0, 180, -35, 35, -145, 145, -90, 90, -65, 65, -115, 115]) {
-      const cos = Math.cos(a * Math.PI / 180), x = d.x + cos * far, y = d.y + Math.sin(a * Math.PI / 180) * far, left = cos > .3 ? x : cos < -.3 ? x - w : x - w / 2, q = [left, y - 9, left + w, y + 9];
-      if (q[0] < l + 2 || q[2] > W - 4 || q[1] < t - 14 || q[3] > H - b - 2 || put.some(u => clash(q, u))) continue;
-      const ex = Math.max(q[0], Math.min(d.x, q[2])), ey = Math.max(q[1] + 3, Math.min(d.y, q[3] - 3)), tie = far > 20 ? [.2, .35, .5, .65, .8, .95].map(f => [d.x + f * (ex - d.x), d.y + f * (ey - d.y)]) : [];
-      const inside = ([u, v], z) => u > z[0] && u < z[2] && v > z[1] && v < z[3];
-      const cost = far + 90 * (put.some(z => tie.some(p => inside(p, z))) + ties.some(p => inside(p, q))) + 200 * dots.filter(e => e.x + e.R + 1 > q[0] && e.x - e.R - 1 < q[2] && e.y + e.R > q[1] && e.y - e.R < q[3]).length
-        + 8 * path.filter((p, i) => i && [0, .25, .5, .75, 1].some(f => { const u = path[i - 1][0] + f * (p[0] - path[i - 1][0]), v = path[i - 1][1] + f * (p[1] - path[i - 1][1]); return u > q[0] && u < q[2] && v > q[1] && v < q[3]; })).length;
-      if (cost < bad) { bad = cost; best = { q, far, ex, ey, tie }; }
-    }
-    if (!best) return '';
-    put.push(best.q); ties.push(...best.tie);
-    const [x0, yt] = best.q, { ex, ey } = best;
-    return `${best.far > 20 ? `<path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" style="stroke:var(--mut);stroke-width:1"/>` : ''}<text class="nm-l" x="${(x0 + 1).toFixed(1)}" y="${(yt + 14).toFixed(1)}"${d.on ? ' style="font-weight:700"' : ''}>${esc(d.n)}</text>`;
-  });
+  const names = placeNames(dots, path, [l + 2, t - 14, W - 4, H - b - 2]);
   const ticks = [.01, .02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100].filter(c => Math.log10(c) >= lo && Math.log10(c) <= hi), rows = [];
   for (let v = y0; v <= y1; v += step) rows.push(v);
   const blob = (d, i) => { let p = ''; for (let k = 0; k < 9; k++) { const a = k * .698, q = d.R * (1 + .12 * Math.sin(k * 2.3 + i)); p += (k ? 'L' : 'M') + (d.x + q * Math.cos(a)).toFixed(1) + ' ' + (d.y + q * Math.sin(a)).toFixed(1); } return p + 'Z'; };
@@ -95,7 +99,7 @@ const costChart = (id, pts, o) => {
   <g style="stroke:var(--mut);stroke-width:1;opacity:.4">${rows.map(v => `<path d="M${l} ${Y(v)}H${W - r}"/>`).join('')}${ticks.map(c => `<path d="M${X(c)} ${H - b}v6"/>`).join('')}</g>
   <path d="${path.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('')}" clip-path="url(#${id}-in)" style="fill:none;stroke:var(--ok);stroke-width:2.5;stroke-dasharray:3 7;stroke-linecap:round"/>
   ${dots.slice().sort((a, c) => a.R - c.R).map((d, i) => `<path class="${d.main ? 'dot' : 'low'}"${d.key ? ` data-model="${esc(d.key)}"` : ''} d="${blob(d, i)}" style="fill:var(--${!d.main ? 'mut' : d.on ? 'green' : 'sheet'});stroke:var(--${d.main ? 'ink' : 'sheet'});stroke-width:${d.main ? 1.7 : 1}"><title>${esc(d.n)}${d.by ? ', ' + esc(d.by) : ''}: ${d.s.toFixed(1)}, ${price(d.c)} a task</title></path>`).join('')}
-  <g class="tx">${names.join('')}
+  <g class="tx">${names}
   ${rows.map(v => `<text x="${l - 10}" y="${Y(v) + 5}" text-anchor="end">${v}</text>`).join('')}${ticks.map(c => `<text x="${X(c)}" y="${H - b + 23}" text-anchor="middle">$${c}</text>`).join('')}
   <text x="6" y="22" class="b" style="font-size:19px">${esc(o.title)}</text><text x="6" y="45">Source: Artificial Analysis, read ${esc(DATA.aa.read)}</text>
   <text x="${l + (W - l - r) / 2}" y="${H - 9}" text-anchor="middle" class="b">Cost per Task (USD, Log Scale)</text><text transform="translate(17 ${t + (H - t - b) / 2}) rotate(-90)" text-anchor="middle" class="b">${esc(o.axis)}</text></g>`;
@@ -194,4 +198,4 @@ $('pick').addEventListener('input', picks); $('find').addEventListener('input', 
 $('srcs').addEventListener('input', show); $('sets').addEventListener('input', drawAgents); $('bill').addEventListener('input', bill);
 picks(); grid(); card(); show(); bill(); drawAgents();
 new ResizeObserver(() => { drawMap(); drawAgents(); }).observe($('map').parentNode);
-Promise.all([400, 700].map(w => document.fonts.load(w + ' 15px Kalam'))).then(() => { drawMap(); drawAgents(); });
+Promise.all([400, 700].map(w => document.fonts.load(w + ' 15px Kalam'))).then(() => { draw(); drawMap(); drawAgents(); });

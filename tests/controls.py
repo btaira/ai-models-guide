@@ -174,10 +174,19 @@ with sync_playwright() as p:
         text = g.text_content(f"#{i}")
         assert "Source: Artificial Analysis" in text and index in text and AA["read"] in text and "Cost per Task (USD, Log Scale)" in text, text[:300]
 
+    def apart(i, pick):
+        """no two names in a chart touch"""
+        found = g.evaluate("""([i,q])=>[...document.querySelectorAll('#'+i+' '+q)].map(e=>{const b=e.getBBox();return [e.textContent,b.x,b.y+b.height*.22,b.x+b.width,b.y+b.height*.8]})""", [i, pick])
+        hits = [(a[0], b[0]) for k, a in enumerate(found) for b in found[k + 1:] if a[1] < b[3] and b[1] < a[3] and a[2] < b[4] and b[2] < a[4]]
+        assert found and not hits, (i, g.viewport_size, "names overlap", hits)
+
     rows = AA["models"]["rows"]
     plotted = [r for r in rows if r[4] and r[3]]
-    for width in (1280, 390):
+    for width in (1280, 820, 390):
         g.set_viewport_size({"width": width, "height": 844}), g.wait_for_timeout(300)
+        named = g.locator("#plot text.nm-l").all_text_contents()
+        assert all(any(m["n"].endswith(n) for n in named) for m in D.models if m["front"]), (width, "a best buy has no name", named)
+        apart("plot", ".tx text")
         chart("map", [r[0] for r in plotted], "Artificial Analysis Intelligence Index " + AA["models"]["index"])
         assert g.locator("#map path.dot").count() == len(plotted), "one dot a model"
         for k, s in enumerate(AA["agents"]["sets"]):
