@@ -4,6 +4,7 @@ const usd = v => '$' + v.toFixed(2);
 const L = DATA.models, by = Object.fromEntries(L.map(m => [m.n, m]));
 const isOpen = m => m.acc.startsWith('Open');
 const says = { 'Full corpus': 'Full training corpus published', 'Partly published': 'Much of its training data is published', 'Categories only': 'Names its data types only', 'Minimal disclosure': 'Says little about its training data', 'Not reviewed': 'Training data not reviewed yet' };
+const beta = m => m.beta ? `<span class="bb beta">${esc(m.beta)}</span>` : '';
 const nameBtn = n => `<button class="nm" type="button" data-model="${esc(n)}">${esc(n)}</button>`;
 
 const hfLink = (url, name, text) => `<a class="hf" href="${esc(url)}" aria-label="${esc(text)}, ${esc(name)}">${esc(text)}</a>`;
@@ -28,13 +29,13 @@ const picks = () => {
   const r = RULES.find(x => $('rule-' + x.k).checked), cap = +$('cap').value || 0;
   const fit = r.list().filter(m => (!cap || (m.c != null && m.c <= cap)) && (!$('openonly').checked || isOpen(m)));
   $('why').textContent = r.why + (cap ? `, up to $${cap} a task` : '') + ($('openonly').checked && r.k !== 'open' ? ', open weights' : '');
-  $('picks').innerHTML = fit.slice(0, 3).map(m => `<li>${nameBtn(m.n)}<span class="big1">${r.show(m)}</span><span>${r.line ? r.line(m) : m.s == null ? 'No score or cost on Artificial Analysis' : [r.show === score ? '' : score(m), r.k === 'value' ? '' : usd(m.c) + ' a task', r.k === 'quick' ? '' : m.t + ' min'].filter(Boolean).join(', ')}</span><span class="on">${esc(m.acc)}. ${says[m.tr]}.</span></li>`).join('') || '<li class="empty">Nothing fits. Raise the spending limit or allow closed models.</li>';
+  $('picks').innerHTML = fit.slice(0, 3).map(m => `<li>${nameBtn(m.n)}${beta(m)}<span class="big1">${r.show(m)}</span><span>${r.line ? r.line(m) : m.s == null ? 'No score or cost on Artificial Analysis' : [r.show === score ? '' : score(m), r.k === 'value' ? '' : usd(m.c) + ' a task', r.k === 'quick' ? '' : m.t + ' min'].filter(Boolean).join(', ')}</span><span class="on">${esc(m.acc)}. ${says[m.tr]}.</span></li>`).join('') || '<li class="empty">Nothing fits. Raise the spending limit or allow closed models.</li>';
   const out = r.card ? r.card.rows.filter(x => !x[2]) : [];
   $('skip').textContent = out.length ? `Also in this top 5 but not in the list: ${out.map(x => `${x[0]}, ${x[1]}%`).join('; ')}.` : cap && fit.length < 3 ? 'Models with no published cost are left out when you set a limit.' : '';
 };
 
 /* Compare: score against cost, cost on a log scale */
-const TAG = { 'GPT-6 Luna': [12, 5, 'start'], 'Muse Ember 1.1': [0, -14, 'middle'], 'Mistral 5 Nano': [12, 5, 'start'], 'Qwen4 35B-A3B': [-12, 5, 'end'], 'Inkling 2 Mini': [12, 5, 'start'], 'Nemotron 3.5 Super VL': [12, 6, 'start'], 'GPT-6.1 Terra': [-11, 8, 'end'], 'GPT-6.2 Sol': [-11, -4, 'end'], 'Gemini 4 Helium': [0, -14, 'middle'], 'Claude Sonnet 5.6': [-6, 27, 'end'], 'GPT-6.3 Astra': [-13, -5, 'end'], 'Claude Opus 5.6': [-11, -9, 'end'], 'Claude Fable 5.2': [4, -13, 'middle'], 'Grok 4.7': [0, 23, 'middle'], 'GLM-5.4': [0, 23, 'middle'], 'Muse Glimmer 1.5': [0, 23, 'middle'] };
+const TAG = { 'GPT-6 Luna': [12, 5, 'start'], 'Muse Ember 1.1': [0, -14, 'middle'], 'Mistral 5 Nano': [12, 5, 'start'], 'Qwen4 35B-A3B': [-12, 5, 'end'], 'Inkling 2 Mini': [12, 5, 'start'], 'Nemotron 3.5 Super VL': [12, 6, 'start'], 'GPT-6.1 Terra': [-11, 8, 'end'], 'GPT-6.2 Sol': [-11, -4, 'end'], 'Gemini 4 Helium': [12, 5, 'start'], 'Claude Sonnet 5.6': [-6, 27, 'end'], 'GPT-6.3 Astra': [-13, -5, 'end'], 'Claude Opus 5.6': [-11, -9, 'end'], 'Claude Fable 5.2': [4, -13, 'middle'], 'Grok 4.7': [0, 23, 'middle'], 'Grok 5': [-11, -5, 'end'], 'GLM-5.4': [0, 23, 'middle'], 'Muse Glimmer 1.5': [0, 23, 'middle'] };
 const nick = n => n.replace(/^(Claude|Gemini 4|Muse) /, '').replace(' 3.5 Super VL', '').replace(/^GPT-[\d.]+ /, '');
 const draw = () => {
   const s = $('plot'), W = s.clientWidth, H = s.clientHeight;
@@ -130,7 +131,7 @@ const grid = () => {
     return dir * (typeof x === 'string' ? x.localeCompare(y) : x - y) || (b.s ?? 0) - (a.s ?? 0);
   });
   $('grid').tHead.innerHTML = '<tr>' + COLS.map(([k, t]) => `<th scope="col"${k === sort ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-sort="${k}">${t}</button></th>`).join('') + '</tr>';
-  $('grid').tBodies[0].innerHTML = rows.map(m => `<tr><th scope="row">${nameBtn(m.n)}${m.front ? ' <span class="bb">best buy</span>' : ''}</th><td>${cell(m.s)}</td><td>${cell(m.c == null ? null : usd(m.c))}</td><td>${cell(m.t)}</td><td>${cell(m.f == null ? null : Math.round(m.f))}</td><td>${cell(m.i == null ? null : `${m.i} / ${m.o}`)}</td><td>${esc(m.acc)}${m.hf ? ' ' + hfLink(m.hf, m.n, 'HF card') : ''}</td><td>${esc(m.tr)}${m.q ? ', unconfirmed' : ''}</td></tr>`).join('');
+  $('grid').tBodies[0].innerHTML = rows.map(m => `<tr><th scope="row">${nameBtn(m.n)}${m.front ? ' <span class="bb">best buy</span>' : ''}${m.beta ? ' ' + beta(m) : ''}</th><td>${cell(m.s)}</td><td>${cell(m.c == null ? null : usd(m.c))}</td><td>${cell(m.t)}</td><td>${cell(m.f == null ? null : Math.round(m.f))}</td><td>${cell(m.i == null ? null : `${m.i} / ${m.o}`)}</td><td>${esc(m.acc)}${m.hf ? ' ' + hfLink(m.hf, m.n, 'HF card') : ''}</td><td>${esc(m.tr)}${m.q ? ', unconfirmed' : ''}</td></tr>`).join('');
   $('shown').textContent = q ? `${rows.length} of ${L.length} models` : '';
 };
 $('grid').addEventListener('click', e => {
@@ -148,8 +149,8 @@ const card = () => {
   seen.sort((a, b) => a[0] - b[0]);
   const n1 = seen.filter(x => x[0] === 1).length;
   const stat = (v, t) => `<span><b>${v}</b>${t}</span>`;
-  $('card').innerHTML = `<div><h3>What it costs</h3>${m.s == null ? '<p>Artificial Analysis has no score or cost for this model.</p>' : `<div class="stats">${stat(m.s, 'score')}${stat(usd(m.c), 'a task')}${stat(m.t, 'minutes a task')}${stat(m.ctx, 'tokens of context')}</div><p>${m.front ? '<b>Best buy:</b> no cheaper model scores as high.' : `<b>Beaten:</b> ${esc(m.beat.n)} costs ${usd(m.beat.c)} a task and scores ${m.beat.s}.`}</p>`}
-  <p>${m.i == null ? 'No token price here.' : `$${m.i} in and $${m.o} out per million tokens.`}</p>${m.home ? `<p>On a ZBook-class PC: ${m.home[0]} GB, about ${m.home[1]} tokens a second.</p>` : ''}<p>${esc(m.dev)}${m.set ? `, ${m.set} effort` : ''}. ${esc(m.acc)}.</p><p>${m.hf ? hfLink(m.hf, m.n, 'Model card on Hugging Face') : 'No Hugging Face card, because the weights are not published.'}</p><p class="on">Read Dec 31, 2026</p></div>
+  $('card').innerHTML = `<div><h3>What it costs</h3>${beta(m)}${m.s == null ? '<p>Artificial Analysis has no score or cost for this model.</p>' : `<div class="stats">${stat(m.s, 'score')}${stat(usd(m.c), 'a task')}${stat(m.t, 'minutes a task')}${stat(m.ctx, 'tokens of context')}</div><p>${m.front ? '<b>Best buy:</b> no cheaper model scores as high.' : `<b>Beaten:</b> ${esc(m.beat.n)} costs ${usd(m.beat.c)} a task and scores ${m.beat.s}.`}</p>`}
+  <p>${m.i == null ? 'No token price here.' : `$${m.i} in and $${m.o} out per million tokens.`}</p>${m.home ? `<p>On a ZBook-class PC: ${m.home[0]} GB, about ${m.home[1]} tokens a second.</p>` : ''}<p>${esc(m.dev)}${m.set ? `, ${m.set} effort` : ''}. ${esc(m.acc)}.</p><p>${m.hf ? hfLink(m.hf, m.n, 'Model card on Hugging Face') : 'No Hugging Face card, because the weights are not published.'}</p><p class="on">Read ${esc(m.read || 'Dec 31, 2026')}</p></div>
   <div><h3>Where it places</h3><p>${seen.length ? `In ${seen.length} top fives, first in ${n1}.` : 'In no top five right now.'}</p><ul>${seen.slice(0, 7).map(x => `<li><b>#${x[0]}</b> ${esc(x[1])}, ${esc(x[2])}</li>`).join('')}</ul>${seen.length > 7 ? `<details><summary>${seen.length - 7} more</summary><ul>${seen.slice(7).map(x => `<li><b>#${x[0]}</b> ${esc(x[1])}, ${esc(x[2])}</li>`).join('')}</ul></details>` : ''}<p class="on">Read ${DATA.read}. Includes cost, speed and usage boards.</p></div>
   <div><h3>What it learned from</h3><p><span class="bb" style="margin:0">${esc(m.tr)}${m.q ? ', unconfirmed' : ''}</span></p>${m.ev ? `<p>${esc(m.ev.corpus)}</p><details><summary>What the evidence shows</summary><p>${esc(m.ev.note)}</p></details><p>${m.ev.links.map(([u, t]) => `<a href="${esc(u)}">${esc(t)}</a>`).join(', ')}</p><p class="on">Read ${esc(m.ev.read)}</p>` : '<p>This guide has not checked its training data yet.</p>'}</div>`;
 };

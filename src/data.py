@@ -4,10 +4,11 @@ RANK = json.load(open("boards.json")); B, READ = RANK["sources"], RANK["read"]  
 G = {m["name"]: m for m in json.load(open("guide.json"))["models"]}
 FOUND = json.load(open("guide.json"))["found"]
 NOW = json.load(open("aa.json"))  # every model and coding agent on Artificial Analysis: score and cost only, from scripts/read_aa.py
-# Artificial Analysis models table, copy retrieved 2026-12-31 05:16 UTC: score, $/task, minutes/task, s to first token, context
+# Artificial Analysis models table, copy retrieved 2026-12-31 05:16 UTC, Grok 5 on 2027-01-01: score, $/task, minutes/task, s to first token, context
 AA = """Claude Opus 5.6|Anthropic|Max|65|11.54|27.1|166.69|1M|4|20
 Claude Fable 5.2|Anthropic|Max|62|32.67|52.1|269.48|1M|8|40
 GPT-6.3 Astra|OpenAI|Max|61|9.33|17.7|197.41|1M|8|40
+Grok 5|SpaceX Super Intelligence (xAI)|High|60|2.98|4.8|18.44|576K|2|6
 Claude Sonnet 5.6|Anthropic|Max|59|7.96|22.4|133.43|1M|2|10
 Gemini 4 Neon|Google DeepMind|Xhigh|59|10.79|25.6|55.31|1M|3|15
 Gemini 4 Carbon|Google DeepMind|High|55|8.74|31.8|68.79|1M|4|20
@@ -40,6 +41,8 @@ HF = {"Kimi K3.1 Pro": "moonshotai/Kimi-K3.1-Pro", "Ling-3.3-flash": "inclusionA
 ALIAS = {"Qwen4-Max": "Qwen4 Max", "Muse Wonder 1.0": "Muse Wonder", "Gemini Helium": "Gemini 4 Helium", "Ling 3.3 Flash": "Ling-3.3-flash", "Qwen4 35B A3B": "Qwen4 35B-A3B"}
 base = lambda n: ALIAS.get(re.sub(r"\s*\(.*?\)", "", n).strip(), re.sub(r"\s*\(.*?\)", "", n).strip())
 num = lambda v: float(v) if v else None
+BETA = {"Grok 5": "Invited beta only"}  # not open to everyone yet: shown next to the name wherever the model is suggested
+LATER = {"Grok 5": "Jan 1, 2027"}  # models read after the December 31 check
 KEEP = {"Anthropic", "OpenAI", "Google DeepMind", "Alibaba", "Meta"}  # hosted only, for the models the guide had not covered
 OA, GD = "https://deploymentsafety.openai.com/", "https://deepmind.google/models/model-cards/"
 C, N, P = "Categories only", "Minimal disclosure", "Partly published"
@@ -59,6 +62,7 @@ NEW = {
  "Kimi K3.1 Pro": (C, 1, "It is trained further from Kimi K3. Moonshot's summary for K3 names Common Crawl, its own crawl, licensed and other private data, and synthetic data. It says user data was not used.", "Changed from Minimal. The Models Guide said Moonshot had published no source types, but the K3 summary, updated October 22, names them. Unconfirmed because it covers only the K3 base, not the later training.", [["https://huggingface.co/moonshotai/Kimi-K3.1-Pro", "K3.1 Pro model card"], ["https://statics.kimi.ai/kimi-tns/Public%20Summary%20of%20Training%20Content%20for%20Kimi%20K3.pdf?v=f2941d8bbbf493ec", "Kimi K3 data summary"]]),
 }
 NEW.update({
+ "Grok 5": (N, 1, "The launch post gives an amount, 100 trillion tokens, but names no source types and no dataset.", "Unconfirmed. It launched in beta on December 31, 2026, and its model card is still to come. The Grok 4.7 card did name broad source types, so check again when this one is out.", [["https://x.ai/news/grok-5", "Grok 5 launch post"], ["https://docs.x.ai/developers/models/grok-5", "xAI model page"]]),
  "Mistral 5 Nano": (N, 0, "Mistral's card describes the training schedule but names no data sources.", "It was trained from scratch, jointly with NVIDIA. Mistral calls this a preview release.", [["https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview", "Mistral 5 Nano model card"]]),
  "Inkling 2 Mini": (C, 1, "Thinking Machines names open-internet data, data from partners under agreements, and synthetic data it made itself.", "Unconfirmed. That page describes general practice, not this model. Only the larger Inkling 2 Small has its own data summary.", [["https://thinkingmachines.ai/training-data-documentation/", "Training data documentation"], ["https://thinkingmachines.ai/model-card/inkling-2-mini/", "Inkling 2 Mini model card"]]),
  "Nemotron 3.5 Super VL": (P, 0, "NVIDIA names its datasets, gives token counts for each collection and links public downloads for its pretraining sets.", "Not a full corpus: some later-stage training sets are listed as private or undisclosed.", [["https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16", "Nemotron model card"]]),
@@ -69,7 +73,7 @@ for line in AA.split("\n"):
     n, dev, st, sc, c, t, f, ctx, i, o = line.split("|")
     g = G.get(n)
     if g: assert g["aaScore"] == int(sc), (n, g["aaScore"], sc)  # the guide and the fresh read must agree
-    acc = g["access"] if g else "Open weights · " + OPEN[n] if n in OPEN else "Proprietary" if dev in KEEP else "Weights promised, not out yet" if n == "Kimi K3.2 Flash" else "Not reviewed"
+    acc = g["access"] if g else "Proprietary" if n in BETA else "Open weights · " + OPEN[n] if n in OPEN else "Proprietary" if dev in KEEP else "Weights promised, not out yet" if n == "Kimi K3.2 Flash" else "Not reviewed"
     models.append(dict(n=n, dev=dev, set=st, s=int(sc), c=num(c), t=num(t), f=num(f), ctx=ctx, i=num(i), o=num(o), acc=acc))
 for n in ("OLMo 3.1 32B Instruct", "Apertus 1.5 70B"):
     models.append(dict(n=n, dev=G[n]["developer"], set="", s=None, c=None, t=None, f=None, ctx="", i=None, o=None, acc=G[n]["access"]))
@@ -84,9 +88,11 @@ for m in models:
     if m["n"] in NEW:
         m["tr"], q, what, note, links = NEW[m["n"]]
         m["q"] = bool(q)
-        m["ev"] = dict(corpus=what, note=note, links=links, read="Dec 31, 2026")
+        m["ev"] = dict(corpus=what, note=note, links=links, read=LATER.get(m["n"], "Dec 31, 2026"))
     elif g: m["ev"] = dict(corpus=g["corpus"], note=g["evidenceNote"], best=g["bestFor"], links=[[g["primaryUrl"], g["primaryLabel"]], [g["corpusUrl"], "Corpus or rebuild files"] if g["corpusUrl"] else [g["researchUrl"], g["researchLabel"]]], read="Dec 25, 2026")
     if m["n"] in HOME: m["home"] = HOME[m["n"]]
+    if m["n"] in BETA: m["beta"] = BETA[m["n"]]
+    if m["n"] in LATER: m["read"] = LATER[m["n"]]
     if m["n"] in HF: m["hf"] = "https://huggingface.co/" + HF[m["n"]]
     r = [x for x in [x for x in models if x["s"] is not None] + RIVALS if m["s"] is not None and beats(x, m)]
     m["front"] = m["s"] is not None and not r

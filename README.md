@@ -1,6 +1,6 @@
 # Model guide
 
-Which AI model should I pick? One page with the score, cost, speed, license and training-data evidence for 27 models, 59 leaderboard rankings, charts of every model and coding agent on Artificial Analysis by score and cost, and a monthly bill that compares cloud models with a ZBook.
+Which AI model should I pick? One page with the score, cost, speed, license and training-data evidence for 28 models, 59 leaderboard rankings, charts of every model and coding agent on Artificial Analysis by score and cost, and a monthly bill that compares cloud models with a ZBook.
 
 **[Open the page](https://btaira.github.io/ai-models-guide/)** · the same page is kept as a private Claude artifact.
 
@@ -64,7 +64,7 @@ PYTHONPATH=PATH_TO_SKILL/scripts python3 tests/fixtures.py      # after changing
 
 ## Known gaps
 
-- Six training-data ratings are unconfirmed. Muse Ember 1.1 and Qwen4 35B-A3B are not reviewed yet.
+- Seven training-data ratings are unconfirmed. Grok 5 is an invited beta and its model card is not out yet. Muse Ember 1.1 and Qwen4 35B-A3B are not reviewed yet.
 - Home speeds come from mini PCs with the same chip, not from a ZBook.
 - The model list keeps its scores and costs from December 31, 2026, while the two cost charts are read every week. `build.py` prints a CHECK line for each model where they no longer agree.
 - The cost charts follow the [Artificial Analysis rules for reuse](https://artificialanalysis.ai/brand-kit): values unaltered, metric names and version kept, credit inside the chart. They allow rebuilt charts but not bulk copies of the data, so `src/aa.json` holds only what is plotted.

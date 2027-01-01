@@ -1,5 +1,5 @@
 """Builds ../index.html: page_kit shell + data.py + four painted drawings. See the README for how to run it."""
-VERSION = "v3.0"
+VERSION = "v3.1"
 import datetime as dt
 import json
 import re
@@ -16,7 +16,7 @@ best = [m for m in scored if m["front"]]
 opus, fable, sol = M["Claude Opus 5.6"], M["Claude Fable 5.2"], M["GPT-6.2 Sol"]
 times = fable["c"] / opus["c"]
 point = (opus["c"] - sol["c"]) / (opus["s"] - sol["s"])
-assert (len(D.models), len(scored)) == (27, 25) and round(times, 1) == 2.8 and round(point * 100) == 95
+assert (len(D.models), len(scored)) == (28, 26) and round(times, 1) == 2.8 and round(point * 100) == 95
 tr = {k: sum(m["tr"] == k for m in D.models) for k in ("Full corpus", "Partly published", "Categories only", "Minimal disclosure", "Not reviewed")}
 cards = [c for x in D.boards for c in x["cards"]]
 skill = sum(c["skill"] for c in cards)
@@ -27,8 +27,8 @@ sunday = read + dt.timedelta(days=6 - read.weekday() or 7)  # the weekly ranking
 unsure = [m["n"] for m in D.models if m["q"]]
 priced = [m for m in D.models if m["i"] is not None]
 todo = [m["n"] for m in D.models if m["tr"] == "Not reviewed"]
-new = sum(m.get("ev", {}).get("read") == "Dec 31, 2026" for m in D.models)
-assert len(todo) == 2 and len(unsure) == 6 and len(priced) == 19 and new == 14
+new = sum(m["n"] in D.NEW for m in D.models)
+assert len(todo) == 2 and len(unsure) == 7 and len(priced) == 20 and new == 15
 N, NS = len(D.models), len(scored)
 
 arts = [
@@ -97,7 +97,7 @@ bill = f"""{pk.heading("Cloud or ZBook?", "ZBook?")}
 <div class="opts nums-in"><label for="tin">Input, million tokens a month <input id="tin" type="number" min="0" value="50"></label><label for="tout">Output, million tokens a month <input id="tout" type="number" min="0" value="10"></label>
 <label for="price">ZBook price, $ <input id="price" type="number" min="1" value="4200"></label><label for="years">Years of use <input id="years" type="number" min="1" value="3"></label><label for="hours">Hours a day <input id="hours" type="number" min="1" max="24" value="8"></label></div>
 <p id="verdict" class="key" aria-live="polite"></p>
-<div class="two"><div><h3>Monthly bill</h3><ul id="bars" class="bars"></ul><p class="small">List prices with no caching or batch discount.{ref(2, 3, 4, 5, 6)} DeepSeek is shown at its peak rate; off-peak is half. OpenAI and Grok charge more for very long prompts. Muse Ember 1.1 has no token price here, and neither do the open models you would run yourself.</p></div>
+<div class="two"><div><h3>Monthly bill</h3><ul id="bars" class="bars"></ul><p class="small">List prices with no caching or batch discount.{ref(2, 3, 4, 5, 6)} DeepSeek is shown at its peak rate; off-peak is half. OpenAI and Grok charge more for very long prompts. Grok 5 is shown at its list price; it costs half that during its beta. Muse Ember 1.1 has no token price here, and neither do the open models you would run yourself.</p></div>
 <div>{pk.art(svg["bed"])}<h3>What fits at home</h3><div class="scroll"><table id="local"><thead><tr><th scope="col">Model</th><th scope="col">Score</th><th scope="col">Memory</th><th scope="col">Tokens a second</th><th scope="col">Hours a day</th></tr></thead><tbody></tbody></table></div>
 <p class="small">Speeds come from 128 GB mini PCs with your chip, mostly running llama.cpp.{ref(7, 8)} A laptop may be slower, and setups differ: other tests got 20 to 38 for Mistral 5 Nano and 31 to 34 for gpt-oss. AA scores are for the hosted versions, so a 4-bit copy may do worse. The bill leaves out electricity.</p><p class="small"><b>Check the license:</b> Mistral 5 Nano needs a separate agreement for organizations with more than $1 billion in yearly revenue.</p></div></div>"""
 
@@ -108,7 +108,7 @@ labels = f"""{pk.heading("Read the Training Label", "Training Label")}{pk.art(sv
 <details><summary>Ten older models they grew from, 2018 to 2022</summary><ul class="found">{"".join(f'<li><b>{f["y"]}</b> <a href="{pk.esc(f["u"])}">{pk.esc(f["n"])}</a>: {pk.esc(f["now"])}</li>' for f in D.found)}</ul></details>
 <p class="small">Each model’s ancestors, ways researchers probe hidden training data, and the two-page infographic are in the <a href="{OLD}">December 25 edition</a>.</p>"""
 
-rows = [("Score, cost, time, context", "Artificial Analysis v5.1.1", "Dec 31, 2026", 1, ""), ("Token prices, 17 models", "Each vendor’s own page", "Dec 31, 2026", (2, 3, 4, 5), ""),
+rows = [("Score, cost, time, context", "Artificial Analysis v5.1.1", "Dec 31, 2026", 1, ""), (f"Token prices, {len(priced) - 2} models", "Each vendor’s own page", "Dec 31, 2026", (2, 3, 4, 5), ""),
         ("Kimi K3.1 Pro, Ling prices", "Other platforms, in dollars", "Dec 31, 2026", 6, "warn"), ("Rankings", f"{len(D.boards)} leaderboards", D.READ, 10, ""), ("Two cost charts", "Artificial Analysis", D.aa["read"], 14, ""),
         (f"Training data, {new} models", "Vendor cards", "Dec 31, 2026", 12, ""), ("Training data, the rest", "Vendor disclosures", "Dec 25, 2026", 11, ""), ("Home speeds and sizes", "Community tests, mixed setups", "Dec 31, 2026", (7, 8), "warn")]
 fresh = f"""{pk.heading("How Fresh Is Each Number?", "Fresh")}
@@ -126,7 +126,7 @@ html = pk.page(
     panels=[sec("pick", pick, "gold"), sec("compare", compare, "sky"), sec("every", everyone, "lav"), sec("model", one, "mint"), sec("agents-sec", agents, "gold"), sec("boards", boards, "lav"), sec("bill", bill, "coral"), sec("data", labels, "gold", 6), sec("fresh", fresh, "sky", 6)],
     synthesis=f"From Sol at {sol['s']} to Opus at {opus['s']}, each extra point costs about <mark>{point * 100:.0f} cents a task</mark>. Decide what a point is worth to you.",
     sources=[
-        '<a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis, model leaderboard</a>, Intelligence Index v5.1.1, copy retrieved Dec 31, 2026 (05:16 UTC).',
+        '<a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis, model leaderboard</a>, Intelligence Index v5.1.1, copy retrieved Dec 31, 2026 (05:16 UTC). Grok 5 read Jan 1, 2027; its context size is from <a href="https://docs.x.ai/developers/models/grok-5">xAI</a>.',
         '<a href="https://aistudio.google.com/docs/pricing">Google, Gemini API prices</a>, read Dec 31, 2026.',
         '<a href="https://developers.openai.com/api/docs/pricing">OpenAI, API prices</a>, for prompts up to 272,000 tokens.',
         '<a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic, Claude prices</a>.',
@@ -137,7 +137,7 @@ html = pk.page(
         'Bill formula: ZBook price ÷ months of use, against list price × tokens, from Brent’s earlier AI Cost Index (June 2026). ZBook price set to $4,200 on Dec 31, 2026.',
         f"Rankings, read {D.READ}: " + ", ".join(f'<a href="{pk.esc(x["url"])}">{pk.esc(x["n"])}</a>' for x in D.boards) + ". Each card shows its own source, date and confidence.",
         f'<a href="{OLD}">AI Model Evidence Guide v1.3</a>, Dec 25, 2026: licenses for 12 models and training data for 11 of them.',
-        f'Training-data check, Dec 31, 2026: {new} models. The vendor documents are linked on each model’s card.',
+        f'Training-data check, Dec 31, 2026, and Jan 1, 2027 for Grok 5: {new} models. The vendor documents are linked on each model’s card.',
         'Hugging Face model cards, each in the maker’s own account, confirmed Jan 1, 2027. Kimi K3.2 Flash has none from Moonshot yet; the copies by other users are not official.',
         f'Both cost charts are rebuilt from Artificial Analysis figures, unaltered, under its <a href="https://artificialanalysis.ai/brand-kit">rules for reuse</a>: <a href="{AAM["url"]}">Artificial Analysis Intelligence Index {AAM["index"]}</a> and <a href="{AAG["url"]}">Artificial Analysis Coding Agent Index {AAG["index"]}</a>, read {D.aa["read"]}.',
     ],
@@ -170,7 +170,7 @@ select,input[type=search],input[type=number]{font:inherit;font-weight:400;min-he
 .bcards ol,.bars{list-style:none;padding:0;margin:0;display:grid;gap:5px}.bcards li,.bars li{position:relative;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:34px;padding:2px 9px;isolation:isolate}.bcards li>i,.bars li>i{position:absolute;inset:0 auto 0 0;z-index:-1;border-radius:9px 7px 11px 6px;background:var(--lav)}.bcards li>b,.bars b{white-space:nowrap}
 #bill .two{align-items:start}.bars li>i{background:var(--sheet)}.bars .home{outline:2.5px solid var(--line);border-radius:9px 7px 11px 6px}.bars .home>i{background:var(--mint)}
 .conf{padding:0 7px;border-radius:8px 6px 9px 7px;background:var(--gold);color:var(--ink);font-weight:700}summary{cursor:pointer;font-weight:700;min-height:32px}details[open] summary{margin-bottom:6px}
-.changes{padding:8px 14px;background:var(--sheet);border:2px solid var(--line);border-radius:18px 13px 20px 12px/13px 20px 12px 18px}.srcd{display:grid;gap:4px}.moved{align-self:flex-start;margin:0}
+.changes{padding:8px 14px;background:var(--sheet);border:2px solid var(--line);border-radius:18px 13px 20px 12px/13px 20px 12px 18px}.srcd{display:grid;gap:4px}.moved,.picks .beta,.one .beta{align-self:flex-start;justify-self:start;margin:0}.beta{background:var(--gold)}
 .plot.scroll{overflow-x:auto}.swipe{display:none}@media(max-width:900px){.swipe{display:block}}.plot .tx .nm-l{font-size:15px;paint-order:stroke;stroke:var(--sheet);stroke-width:3px;stroke-opacity:.8}.plot.scroll svg{max-width:none}.plot .low{opacity:.75}.legend{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 22px}.legend li{display:flex;align-items:center;gap:8px}.legend i{flex:none}
 .d{width:16px;height:16px;border:1.7px solid var(--ink);border-radius:52% 48% 55% 45%/48% 54% 46% 52%;background:var(--sheet)}.d.on{background:var(--green)}.d.low{width:10px;height:10px;border:0;background:var(--mut)}.q{width:24px;height:16px;background:var(--mint);border:1px solid var(--line)}
 .nums-t th:nth-child(-n+2),.nums-t td:nth-child(2){text-align:left}#agentlist th:nth-child(3),#agentlist td:nth-child(3){text-align:left}.nums-t .low th{font-weight:400;padding-left:22px}

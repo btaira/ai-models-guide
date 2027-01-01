@@ -70,20 +70,24 @@ with sync_playwright() as p:
     # Pick: priorities set by the model list
     for rule, want in {
         "best": ["Claude Opus 5.6", "Claude Fable 5.2", "GPT-6.3 Astra"],
-        "value": ["GPT-6.2 Sol", "Gemini 4 Hydrogen", "Gemini 4 Helium"],
-        "quick": ["GPT-6.2 Sol", "Gemini 4 Helium", "Gemini 4 Hydrogen"],
+        "value": ["GPT-6.2 Sol", "Grok 5", "Gemini 4 Hydrogen"],
+        "quick": ["Grok 5", "GPT-6.2 Sol", "Gemini 4 Helium"],
         "home": ["Mistral 5 Nano", "Muse Glimmer 1.5", "Qwen4 35B-A3B"],
         "open": ["Kimi K3.1 Pro", "Ling-3.3-flash", "DeepSeek V4.1 Flash 1214"],
         "mit": ["Ling-3.3-flash", "DeepSeek V4.1 Flash 1214", "Muse Glimmer 1.5"],
         "data": ["OLMo 3.1 32B Instruct", "Apertus 1.5 70B"],
     }.items():
         check(rule, want, "")
+    # A model that only invited teams can use says so wherever it is suggested
+    check("quick", ["Grok 5", "GPT-6.2 Sol", "Gemini 4 Helium"])
+    tags = g.eval_on_selector_all("#picks li", "e=>e.map(x=>x.querySelector('.beta')?.textContent)")
+    assert tags == ["Invited beta only", None, None], tags
     # Pick: priorities set by this week's rankings
     for rule, title in {"code": "Software engineering", "hw": "Hardware design"}.items():
         check(rule, *expected(gdpx(title)))
         print(title, "picks:", names(), "|", g.inner_text("#skip") or "no note")
     # Filters
-    g.select_option("#cap", "5"), check("best", ["Gemini 4 Helium", "GPT-6.2 Sol", "Gemini 4 Hydrogen"])
+    g.select_option("#cap", "5"), check("best", ["Grok 5", "Gemini 4 Helium", "GPT-6.2 Sol"])
     g.check("#openonly"), check("best", ["Kimi K3.1 Pro", "Ling-3.3-flash", "DeepSeek V4.1 Flash 1214"])
     want = expected(gdpx("Software engineering"), 5, True)[0]
     check("code", want)
@@ -118,11 +122,11 @@ with sync_playwright() as p:
     g.click('#grid [data-model="Grok 4.7"]'), g.wait_for_timeout(700)
     assert g.input_value("#who") == "Grok 4.7" and "Beaten" in g.inner_text("#card")
     day = dt.datetime.strptime(re.search(r"prices read (\w+ \d+, \d{4})", g.inner_text(".vb-date")).group(1), "%B %d, %Y")
-    for model, rating in {"Gemini 4 Helium": "Categories only", "GPT-6.2 Sol": "Minimal disclosure", "Kimi K3.1 Pro": "Categories only, unconfirmed", "Qwen4 Max": "Minimal disclosure, unconfirmed", "Claude Opus 5.6": "Categories only"}.items():
+    for model, rating in {"Gemini 4 Helium": "Categories only", "GPT-6.2 Sol": "Minimal disclosure", "Kimi K3.1 Pro": "Categories only, unconfirmed", "Qwen4 Max": "Minimal disclosure, unconfirmed", "Claude Opus 5.6": "Categories only", "Grok 5": "Minimal disclosure, unconfirmed"}.items():
         g.select_option("#who", model)
         costs, places, learned = (g.locator("#card > div").nth(i) for i in range(3))
         last = lambda part: part.locator("p.on").last.inner_text()
-        assert last(costs) == f"Read {day:%b} {day.day}, {day.year}", (model, last(costs))
+        assert last(costs) == ("Read Jan 1, 2027" if model == "Grok 5" else f"Read {day:%b} {day.day}, {day.year}"), (model, last(costs))
         assert last(places) == f"Read {READ}. Includes cost, speed and usage boards.", (model, last(places))
         assert last(learned) == f"Read {LISTED[model]['ev']['read']}", (model, last(learned))
         assert learned.locator(".bb").inner_text() == rating, model
@@ -223,14 +227,14 @@ with sync_playwright() as p:
 
     # Made-up rankings with answers written by hand, so a broken picker cannot supply its own answer
     g.set_viewport_size({"width": 1280, "height": 900})
-    top5 = [["GPT-Ada", 60.5, ""], ["GPT-6.3 Astra", 44.1, "GPT-6.3 Astra"], ["Claude Opus 5.6", 43.9, "Claude Opus 5.6"], ["Grok 5", 30, ""], ["Claude Sonnet 5.6", 28.5, "Claude Sonnet 5.6"]]
+    top5 = [["GPT-Ada", 60.5, ""], ["GPT-6.3 Astra", 44.1, "GPT-6.3 Astra"], ["Claude Opus 5.6", 43.9, "Claude Opus 5.6"], ["Model X", 30, ""], ["Claude Sonnet 5.6", 28.5, "Claude Sonnet 5.6"]]
 
     def hardware(rows):
         def edit(d):
             next(c for b in d["boards"] for c in b["cards"] if c["t"] == "Hardware design")["rows"] = rows
         return edit
 
-    note = ALSO + "GPT-Ada, 60.5%; Grok 5, 30%."
+    note = ALSO + "GPT-Ada, 60.5%; Model X, 30%."
     load(doctored(hardware(top5)))
     check("hw", ["GPT-6.3 Astra", "Claude Opus 5.6", "Claude Sonnet 5.6"], note)  # unlisted winner, order kept
     g.select_option("#cap", "10"), check("hw", ["GPT-6.3 Astra", "Claude Sonnet 5.6"], note)  # Opus costs $11.54
