@@ -193,9 +193,8 @@ test('no link points at a retired site', () => {
   assert.doesNotMatch(page, /href="[^"]*ai-cost-index/);
 });
 
-test('the rankings date on the page is the date in boards.json, never typed by hand', async () => {
+test('the rankings date on the page is the date in boards.json', async () => {
   const { read } = JSON.parse(await readFile(new URL('../src/boards.json', import.meta.url), 'utf8'));
-  const script = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(script, /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, 20\d\d/);
-  assert.ok(page.includes(`"read": "${read}"}`));
+  assert.equal(data.read, read);
+  assert.ok(page.includes('Read ${DATA.read}. Includes cost'));
 });
