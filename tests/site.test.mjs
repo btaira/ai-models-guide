@@ -112,23 +112,23 @@ test('every current model maps to at least one foundational model it descends fr
   }
 });
 
-test('version row is in the HTML itself and agrees with the data, footer and script address', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+test('v1.3 page: version row is in the HTML itself and agrees with the data, footer and script address', async () => {
+  const html = await readFile(new URL('../v1.3.html', import.meta.url), 'utf8');
   const row = html.match(/<div class="verbar"[^>]*>(.*?)<\/div>/)[1];
   const version = row.match(/<span class="vb-ver">v(\d+\.\d+)<\/span>/)[1];
   const snapshot = row.match(/Data snapshot (\w+ \d+, \d{4})/)[1];
   const unverified = models.filter((model) => model.evidenceNote.startsWith('UNVERIFIED')).length;
 
   assert.ok(row.includes(`${unverified} of ${models.length} models:`), 'unverified count is out of date');
-  assert.match(row, /Next refresh: \S/);
+  assert.match(row, /Older edition.*href="https:\/\/btaira\.github\.io\/ai-models-guide\/"/);
   assert.ok(html.includes('Evidence reviewed ' + snapshot), 'hero review date and version row disagree');
   assert.ok(html.includes(`<span id="ver">v${version}</span>`), 'footer version differs');
   // GitHub Pages lets browsers reuse files for 10 minutes, so each version needs its own script address.
   assert.ok(html.includes(`src="./app.mjs?v=${version}"`), 'script address must carry the version');
 });
 
-test('header has the all-sites link, repository link and three-way theme chooser', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+test('v1.3 page: header has the all-sites link, repository link and three-way theme chooser', async () => {
+  const html = await readFile(new URL('../v1.3.html', import.meta.url), 'utf8');
   assert.match(html, /href="https:\/\/btaira\.github\.io\/ai-github-pages\/"/);
   assert.match(html, /href="https:\/\/github\.com\/btaira\/ai-models-guide"/);
   for (const theme of ['light', 'dark', 'auto']) assert.ok(html.includes(`<option value="${theme}"`), theme);
@@ -137,4 +137,44 @@ test('header has the all-sites link, repository link and three-way theme chooser
   for (const theme of ['light', 'dark']) {
     assert.ok(html.includes(`:root[data-theme="${theme}"] { color-scheme: ${theme} !important; }`), theme + ' must override the viewer');
   }
+});
+
+// Current page. Its data is the one JSON line that starts with const DATA=.
+const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const data = JSON.parse(page.match(/^const DATA=(\{.*\});$/m)[1]);
+
+test('version row is in the page and agrees with the data and the footer', () => {
+  const row = page.match(/<div class="verbar"[^>]*>(.*?)<\/div>/)[1];
+  const version = row.match(/<span class="vb-ver">(v\d+\.\d+)<\/span>/)[1];
+  const unconfirmed = data.models.filter((m) => m.q).length;
+  assert.ok(row.includes(`${unconfirmed} of ${data.models.length} training-data ratings are unconfirmed`));
+  assert.ok(page.includes(`<span id="ver">${version}</span>`), 'footer version differs');
+  assert.ok(page.includes(`for ${data.models.length} AI models`), 'model count in the intro is out of date');
+  assert.doesNotMatch(page, /<script[^>]*\bsrc=/, 'a separate script file could be served stale');
+});
+
+test('a best buy is a model that no cheaper listed model matches', () => {
+  const scored = data.models.filter((m) => m.s !== null);
+  const beats = (a, b) => a.c <= b.c && a.s >= b.s && (a.c < b.c || a.s > b.s);
+  for (const m of scored) {
+    if (m.front) assert.ok(!scored.some((x) => beats(x, m)), m.n + ' is beaten');
+    else assert.ok(beats(scored.find((x) => x.n === m.beat), m), m.n + ' names no model that beats it');
+  }
+  assert.ok(page.includes(`<dt>${scored.filter((m) => m.front).length} best buys</dt>`));
+});
+
+test('every training-data rating has evidence and a source link', () => {
+  for (const m of data.models) {
+    if (m.tr === 'Not reviewed') { assert.ok(!m.ev, m.n); continue; }
+    assert.ok(['Full corpus', 'Partly published', 'Categories only', 'Minimal disclosure'].includes(m.tr), m.n);
+    assert.ok(m.ev.corpus.length > 20 && m.ev.note.length > 20, m.n);
+    assert.ok(m.ev.links.length && m.ev.links.every(([url]) => url.startsWith('https://')), m.n);
+  }
+});
+
+test('header has the shared links and a theme chooser that wins over the viewer', () => {
+  assert.match(page, /href="https:\/\/btaira\.github\.io\/ai-github-pages\/"/);
+  assert.match(page, /href="https:\/\/github\.com\/btaira\/ai-models-guide"/);
+  for (const theme of ['light', 'dark', 'auto']) assert.ok(page.includes(`<option value="${theme}"`), theme);
+  for (const theme of ['light', 'dark']) assert.ok(page.includes(`:root[data-theme="${theme}"]{color-scheme:${theme}!important}`), theme);
 });

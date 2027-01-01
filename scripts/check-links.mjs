@@ -61,8 +61,14 @@ export async function checkUrl(url) {
 
 async function run() {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const links = collectLinks(html, [...models, ...foundationalModels]);
-  const missingAnchors = findMissingAnchors(html);
+  const older = await readFile(new URL('../v1.3.html', import.meta.url), 'utf8');
+  const data = JSON.parse(html.match(/^const DATA=(\{.*\});$/m)[1]);
+  const evidence = data.models.flatMap((model) => (model.ev?.links ?? []).map(([url]) => url));
+  const links = [...new Set([
+    ...collectLinks(html), ...evidence, ...data.boards.map((board) => board.url),
+    ...collectLinks(older, [...models, ...foundationalModels])
+  ])];
+  const missingAnchors = [...findMissingAnchors(html), ...findMissingAnchors(older)];
   const externalLinks = links.filter((link) => /^https?:\/\//i.test(link));
   const results = await Promise.all(externalLinks.map(checkUrl));
 
