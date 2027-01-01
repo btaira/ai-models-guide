@@ -1,5 +1,5 @@
 {
- "read": "Dec 27, 2026",
+ "read": "Dec 31, 2026",
  "sources": [
   {
    "id": "aa",
@@ -37,12 +37,12 @@
       ]
      ],
      "max": 100,
-     "note": "New #1: Claude Opus 5.6 debuts at 65, 3 ahead of Fable 5.2, and the new Claude Sonnet 5.6 ties Gemini 4 Neon at 59. Gemini 4 Carbon (55) drops to #6 and Opus 5.5 leaves the top 10. The page labels both Claude 5.6 settings “Max, Default Fallback”.",
-     "date": "Dec 27, 2026",
+     "note": "Same top 5: Claude Opus 5.6 leads at 65, 3 ahead of Fable 5.2, and Sonnet 5.6 still ties Gemini 4 Neon at 59. Gemini 4 Carbon and Helium tie at 55 for #6. The page labels the three Claude settings “Max, Default Fallback”.",
+     "date": "Dec 31, 2026",
      "conf": "~95%"
     },
     {
-     "upd": "Dec 20, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Cheapest frontier model",
      "metric": "Cost per task, USD (lower is better)",
      "desc": "What it costs to run the full eval suite, per task, among the top 10 by Intelligence Index.",
@@ -57,92 +57,92 @@
       ],
       [
        "Gemini 4 Hydrogen (Xhigh)",
-       3.74
+       3.72
       ],
       [
        "Gemini 4 Helium (Xhigh)",
-       3.8
+       3.78
       ],
       [
-       "Gemini 4 Neon (Xhigh)",
-       7.54
+       "Claude Sonnet 5.6 (Max)",
+       7.96
       ]
      ],
      "max": 1.08,
      "inv": 1,
      "pre": "$",
-     "note": "Same order. The new Claude 5.6 models land just outside: Sonnet 5.6 at $7.96 and Opus 5.6 at $11.54. Fable 5.2 is still the priciest of the top 10 at $32.67.",
-     "date": "Dec 27, 2026",
+     "note": "Claude Sonnet 5.6 ($7.96) enters at #5: Gemini 4 Neon now costs $10.79 (was $7.54) and drops out. Opus 5.6 costs $11.54, and Fable 5.2 is still the priciest of the top 10 at $32.67.",
+     "date": "Dec 31, 2026",
      "conf": "~95%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Fastest frontier model",
      "metric": "Time per task, minutes (lower is better)",
      "desc": "Average wall-clock time to finish a task, among the top 10 by Intelligence Index.",
      "rows": [
       [
        "GPT-6.2 Sol (Max)",
-       11.5
+       9.4
       ],
       [
        "Gemini 4 Helium (Xhigh)",
-       12.1
-      ],
-      [
-       "Gemini 4 Hydrogen (Xhigh)",
-       14.1
+       12.6
       ],
       [
        "GPT-6.1 Terra (Max)",
-       17
+       15.2
+      ],
+      [
+       "Gemini 4 Hydrogen (Xhigh)",
+       15.3
       ],
       [
        "GPT-6.3 Astra (Max)",
-       18.5
+       17.7
       ]
      ],
-     "max": 11.5,
+     "max": 9.4,
      "inv": 1,
      "unit": " min",
-     "note": "New #1: GPT-6.2 Sol (11.5 min) passes Gemini 4 Helium (12.1). GPT-6.1 Terra returns at #4 and Gemini 4 Neon (20.8) drops out. Fable 5.2 is still the slowest of the top 10 at 51.6 min.",
-     "date": "Dec 27, 2026",
+     "note": "GPT-6.2 Sol gets faster, 9.4 min a task (was 11.5). GPT-6.1 Terra (15.2) edges Gemini 4 Hydrogen (15.3) for #3. Fable 5.2 is still the slowest of the top 10 at 52.1 min.",
+     "date": "Dec 31, 2026",
      "conf": "~95%",
      "tally": false
     },
     {
-     "upd": "Dec 20, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Lowest latency",
      "metric": "Time to first answer token, seconds (lower is better)",
      "desc": "How long before the answer starts appearing, among the top 10 by Intelligence Index. Reasoning time counts.",
      "rows": [
       [
        "Gemini 4 Helium (Xhigh)",
-       28.05
-      ],
-      [
-       "Gemini 4 Hydrogen (Xhigh)",
-       37.9
+       32.55
       ],
       [
        "Gemini 4 Neon (Xhigh)",
-       55.72
+       55.31
+      ],
+      [
+       "Gemini 4 Hydrogen (Xhigh)",
+       56.52
       ],
       [
        "Gemini 4 Carbon (High)",
-       68.12
+       68.79
       ],
       [
        "GPT-6.2 Sol (Max)",
-       92.89
+       83.81
       ]
      ],
-     "max": 28.05,
+     "max": 32.55,
      "inv": 1,
      "unit": " s",
-     "note": "Same order: Google holds the top 4, with Gemini 4 Helium first at 28.05 s. The new Opus 5.6 takes 146 s; Fable 5.2 is now the slowest of the top 10 at 248 s.",
-     "date": "Dec 27, 2026",
+     "note": "Gemini 4 Helium still answers first, now at 32.55 s. Neon (55.31 s) passes Hydrogen (56.52 s) for #2. Opus 5.6 takes 167 s; Fable 5.2 is the slowest of the top 10 at 269 s.",
+     "date": "Dec 31, 2026",
      "conf": "~95%",
      "tally": false
     },
@@ -175,8 +175,8 @@
      ],
      "max": 10,
      "unit": "M",
-     "note": "SubQ Savant 1.5 enters at #2 with 4M. Llama 4 Scout still leads at 10M. Dozens tie at 1M, including every top-10 model; three are shown (a tie, not a ranking).",
-     "date": "Dec 27, 2026",
+     "note": "Unchanged: Llama 4 Scout leads at 10M and SubQ Savant 1.5 is #2 with 4M. Dozens tie at 1M, including every top-10 model; three are shown (a tie, not a ranking). Qwen4 Max is just under, at 984K.",
+     "date": "Dec 31, 2026",
      "conf": "~80%",
      "tally": false
     }
@@ -188,7 +188,7 @@
    "c": "--coral",
    "url": "https://oossa.com/en/models",
    "tag": "LiveBench",
-   "desc": "A plain-language comparison of 37 model settings on the LiveBench suite (version Dec 16, 2026), which uses fresh questions so models can’t memorize them. The weighted overall mean plus 7 category scores, all 0–100. Category top 5s come from the 20 settings the page shows; the other 17 rank lower overall but could still place in a category.",
+   "desc": "A plain-language comparison of 38 model settings on the LiveBench suite (version Dec 16, 2026), which uses fresh questions so models can’t memorize them. The weighted overall mean plus 7 category scores, all 0–100. Category top 5s come from the 20 settings the page shows; the other 18 rank lower overall but could still place in a category.",
    "cards": [
     {
      "upd": "Dec 27, 2026",
@@ -218,8 +218,8 @@
       ]
      ],
      "max": 100,
-     "note": "New #1: Claude Opus 5.6 debuts at 87.4, 1.7 ahead of Gemini 4 Neon. Claude Sonnet 5.6 enters at #5; Opus 5.5 and Gemini 4 Carbon drop out. Same suite version, so the other scores are unchanged.",
-     "date": "Suite Dec 16 · checked Dec 27",
+     "note": "Unchanged, same suite version: Claude Opus 5.6 leads at 87.4, 1.7 ahead of Gemini 4 Neon. The page now compares 38 settings (was 37).",
+     "date": "Suite Dec 16 · checked Dec 31",
      "conf": "~95%"
     },
     {
@@ -250,8 +250,8 @@
       ]
      ],
      "max": 100,
-     "note": "Fable 5.2 and Neon still lead. The new Opus 5.6 (80.0) and Sonnet 5.6 (75.5) enter at #3 and #4; Opus 5.5 and Gemini 4 Helium drop out.",
-     "date": "Suite Dec 16 · checked Dec 27",
+     "note": "Unchanged: Fable 5.2 and Gemini 4 Neon still lead, with Opus 5.6 (80.0) and Sonnet 5.6 (75.5) next.",
+     "date": "Suite Dec 16 · checked Dec 31",
      "conf": "~90%"
     },
     {
@@ -282,8 +282,8 @@
       ]
      ],
      "max": 100,
-     "note": "Opus 5.5 and Qwen4-Max still tie at 92.2; the new Opus 5.6 enters at #3, just 0.1 behind. DeepSeek V4.1 Flash 1214 drops out.",
-     "date": "Suite Dec 16 · checked Dec 27",
+     "note": "Unchanged: Opus 5.5 and Qwen4-Max tie at 92.2, with Opus 5.6 0.1 behind. Sonnet 5.5 and Mistral 5 Flash tie at 91.6 (page order shown).",
+     "date": "Suite Dec 16 · checked Dec 31",
      "conf": "~90%"
     },
     {
@@ -314,8 +314,8 @@
       ]
      ],
      "max": 100,
-     "note": "GPT-6.3 Astra holds #1 by just 0.1 over the new Opus 5.6, with Sonnet 5.6 another 0.4 behind. Fable 5.2 and Gemini 4 Neon drop out.",
-     "date": "Suite Dec 16 · checked Dec 27",
+     "note": "Unchanged: GPT-6.3 Astra leads Opus 5.6 by just 0.1, with Sonnet 5.6 another 0.4 behind.",
+     "date": "Suite Dec 16 · checked Dec 31",
      "conf": "~90%"
     },
     {
@@ -346,8 +346,8 @@
       ]
      ],
      "max": 100,
-     "note": "New #1: Claude Opus 5.6 scores 97.4, 0.8 ahead of GPT-6.3 Astra. Claude Sonnet 5.5 drops out.",
-     "date": "Suite Dec 16 · checked Dec 27",
+     "note": "Unchanged: Claude Opus 5.6 leads at 97.4, 0.8 ahead of GPT-6.3 Astra. The page now writes “Gemini Helium”, without the 4.",
+     "date": "Suite Dec 16 · checked Dec 31",
      "conf": "~90%"
     },
     {
@@ -378,12 +378,12 @@
       ]
      ],
      "max": 100,
-     "note": "Google still holds the top 2. Opus 5.6 enters at #3 (84.9) and GPT-6.3 Astra drops out. Gemini 4 Hydrogen stays at 83.2; Helium is lower at 81.9.",
-     "date": "Suite Dec 16 · checked Dec 27",
+     "note": "Unchanged: Google holds the top 2, and Opus 5.6 is #3 (84.9). Gemini 4 Hydrogen stays at 83.2.",
+     "date": "Suite Dec 16 · checked Dec 31",
      "conf": "~85%"
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Research",
      "metric": "Score (0–100)",
      "desc": "Finding, reading and combining information.",
@@ -405,13 +405,13 @@
        93
       ],
       [
-       "Gemini 4 Carbon",
-       92.5
+       "Kimi K3.2 Flash",
+       92.6
       ]
      ],
      "max": 100,
-     "note": "Neon and Fable 5.2 still tie for #1. Opus 5.6 enters at #3 (93.4) and Gemini 4 Helium drops out.",
-     "date": "Suite Dec 16 · checked Dec 27",
+     "note": "Kimi K3.2 Flash enters at #5 (92.6), 0.1 ahead of Gemini 4 Carbon, which drops out; its LiveBench mean is only 70.3. Neon and Fable 5.2 still tie for #1.",
+     "date": "Suite Dec 16 · checked Dec 31",
      "conf": "~90%"
     },
     {
@@ -442,8 +442,8 @@
       ]
      ],
      "max": 100,
-     "note": "Fable 5.2 still leads. Sonnet 5.6 enters at #2 (84.9), and Opus 5.6 ties GPT-6.2 Sol at 83.8 for #5 (page order shown). Gemini 4 Neon drops out.",
-     "date": "Suite Dec 16 · checked Dec 27",
+     "note": "Unchanged: Fable 5.2 leads, Sonnet 5.6 is #2, and Opus 5.6 ties GPT-6.2 Sol at 83.8 for #5 (page order shown).",
+     "date": "Suite Dec 16 · checked Dec 31",
      "conf": "~90%"
     }
    ]
@@ -454,7 +454,7 @@
    "c": "--orange",
    "url": "https://labs.scale.com/leaderboard",
    "tag": "Expert benchmarks",
-   "desc": "Experts design these evals, which mostly use private test sets so models can’t train on the answers. Scores carry ± margins (shown on the source). Names include the agent harness or setting Scale lists, such as \"Claude Code\" or \"one-pass agent\". The overview now features 16 cards covering 15 boards (MCP Atlas, SWE-Bench Pro and MultiChallenge are no longer on it) and gives no update dates. Not carded yet: Enterprise Atlas (new this week, led by Gemini 4 Neon), PSI Bench, Cooperation Bench and AI4Sci-Bench (all led by GPT-6.3 Astra), plus RSI Bench, led by GPT-6.2 Astra.",
+   "desc": "Experts design these evals, which mostly use private test sets so models can’t train on the answers. Scores carry ± margins (shown on the source). Names include the agent harness or setting Scale lists, such as \"Claude Code\" or \"one-pass agent\". The overview now features 16 cards covering 15 boards (MCP Atlas, SWE-Bench Pro and MultiChallenge are no longer on it) and gives no update dates. No new boards this week. Not carded yet: Enterprise Atlas (led by Gemini 4 Neon, with Claude Opus 5.6 new at #2), PSI Bench, Cooperation Bench and AI4Sci-Bench (all led by GPT-6.3 Astra), plus RSI Bench, led by GPT-6.2 Astra.",
    "cards": [
     {
      "upd": "Dec 27, 2026",
@@ -485,9 +485,9 @@
       ]
      ],
      "max": 100,
-     "note": "Claude Opus 5.6 enters at #3 (70.69), read from the Scale overview. The board page returned only an October copy, so #4–5 are carried from Dec 20 and another new model could sit between them.",
-     "date": "Checked Dec 27, 2026",
-     "conf": "~80%"
+     "note": "Unchanged, now confirmed from a current board page: Gemini 4 Neon leads, Claude Opus 5.6 is #3 (70.69) and Fable 5.2 is #6 (59.50).",
+     "date": "Checked Dec 31, 2026",
+     "conf": "~95%"
     },
     {
      "upd": "Dec 20, 2026",
@@ -518,8 +518,8 @@
       ]
      ],
      "max": 100,
-     "note": "Unchanged: Meta holds the top 4, Inkling 2 Small is #5 (82.33) and Muse Glimmer 30B #6.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Unchanged: Meta holds the top 4, Inkling 2 Small is #5 (82.33) and Muse Glimmer 30B #6 (80.57).",
+     "date": "Checked Dec 31, 2026",
      "conf": "~95%"
     },
     {
@@ -551,9 +551,9 @@
       ]
      ],
      "max": 100,
-     "note": "Claude Opus 5.6 enters at #2 (69.0), read from the Scale overview; Fable 5.2 still leads by 3.4. The board page returned only an October copy, so #4–5 are carried from Dec 20 and GPT-6 Astra drops out.",
-     "date": "Checked Dec 27, 2026",
-     "conf": "~80%"
+     "note": "Unchanged, and the full top 5 is now read from a current board page: Fable 5.2 leads Claude Opus 5.6 by 3.4. GPT-6 Astra is #6 at 60.6.",
+     "date": "Checked Dec 31, 2026",
+     "conf": "~95%"
     },
     {
      "upd": "≤ Nov 30, 2026",
@@ -584,12 +584,12 @@
       ]
      ],
      "max": 100,
-     "note": "Unchanged: Google holds the top 3, and the overview agrees. Full top 5 re-read; GPT-6.2 Astra (Codex) is still #6 at 65.45.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Unchanged: Google holds the top 3. Claude Opus 5.6 (Claude Code) debuts at #15 with 61.38; GPT-6.2 Astra (Codex) is #6 at 65.45.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~95%"
     },
     {
-     "upd": "Dec 6, 2026",
+     "upd": "Dec 31, 2026",
      "t": "HiL-Bench",
      "metric": "Score (%)",
      "url": "https://labs.scale.com/leaderboard/hil",
@@ -598,6 +598,10 @@
       [
        "Muse Wonder 1.0",
        79.67
+      ],
+      [
+       "Claude Opus 5.6",
+       79
       ],
       [
        "Claude Fable 5.2 (medium)",
@@ -610,15 +614,11 @@
       [
        "Muse Ember 1.0",
        74
-      ],
-      [
-       "GPT-6.1 Terra (medium)",
-       68
       ]
      ],
      "max": 100,
-     "note": "Unchanged. The full top 5 was re-read from a current board page; Muse Spark 1.3 is #6 at 66.89.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Claude Opus 5.6 debuts at #2 (79.00), 0.67 behind Muse Wonder 1.0 and well inside the ±4 margins. GPT-6.1 Terra (68.0) drops to #6.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~95%"
     },
     {
@@ -650,9 +650,9 @@
       ]
      ],
      "max": 100,
-     "note": "Carried from Dec 20: the board page returned only an October copy, and the Scale overview no longer features MCP Atlas. Last read, Inkling 2 Small tied Claude Opus 5.5 at 85.4 for #5.",
-     "date": "Carried · last read Dec 20, 2026",
-     "conf": "~70%"
+     "note": "Unchanged: a current copy of the board page (which says it was last updated Apr 8, 2026) matches these rows, and Inkling 2 Small ties Claude Opus 5.5 at 85.4 for #5. The Scale overview no longer features this board.",
+     "date": "Checked Dec 31, 2026",
+     "conf": "~85%"
     },
     {
      "upd": "≤ Nov 30, 2026",
@@ -683,9 +683,9 @@
       ]
      ],
      "max": 100,
-     "note": "Carried from Dec 20: the board page returned only an October copy (it matches these rows), and the overview no longer features this board. The page still doesn’t label Full vs HARD.",
-     "date": "Carried · last read Dec 20, 2026",
-     "conf": "~65%"
+     "note": "Unchanged: a current copy of the board page (dated Sep 22, 2026) matches these rows, and Claude Sonnet 5 (Claude Code) is #6 at 88.2. The page still doesn’t label Full vs HARD, and the overview no longer features this board.",
+     "date": "Checked Dec 31, 2026",
+     "conf": "~75%"
     },
     {
      "upd": "≤ Nov 30, 2026",
@@ -717,7 +717,7 @@
      ],
      "max": 100,
      "note": "Unchanged: Claude sweeps the top 3, and the overview agrees. Gemini 4 Carbon is #6 at 71.45. Opus 5.6 has no score here yet.",
-     "date": "Checked Dec 27, 2026",
+     "date": "Checked Dec 31, 2026",
      "conf": "~95%"
     },
     {
@@ -749,8 +749,8 @@
       ]
      ],
      "max": 100,
-     "note": "Unchanged: Gemini 4 models hold the top 3, and the overview agrees. On the audio-output tab, Inkling Interaction still leads at 50.0, ahead of gpt-realtime-2 (48.45).",
-     "date": "Checked Dec 27, 2026",
+     "note": "Unchanged: Gemini 4 models hold the top 3, and Gemini 4 Argon is #6 (58.41). On the audio-output tab, Inkling Interaction still leads at 50.0, ahead of gpt-realtime-2 (48.45).",
+     "date": "Checked Dec 31, 2026",
      "conf": "~90%"
     },
     {
@@ -783,7 +783,7 @@
      ],
      "max": 100,
      "note": "Unchanged. Meta keeps #1–2, and Claude Opus 5.5 is #6 at 56.40. The board’s table isn’t labeled; its top 3 match the overview’s Finance list. On the Legal tab, Muse Spark 1.3 still leads at 61.23.",
-     "date": "Checked Dec 27, 2026",
+     "date": "Checked Dec 31, 2026",
      "conf": "~80%"
     },
     {
@@ -815,9 +815,9 @@
       ]
      ],
      "max": 100,
-     "note": "New #1: Claude Opus 5.6 debuts at 52.92, 11.7 ahead of Fable 5.2 and the first score above 50%. Gemini 4 Carbon (20.0) drops to #6.",
-     "date": "Checked Dec 27, 2026",
-     "conf": "~95%"
+     "note": "Unchanged at the top: Claude Opus 5.6 leads at 52.92, 11.7 ahead of Fable 5.2, per the Scale overview. The board page returned only an October copy, so #4–5 are carried from Dec 27.",
+     "date": "Checked Dec 31, 2026",
+     "conf": "~85%"
     },
     {
      "upd": "≤ Nov 30, 2026",
@@ -848,12 +848,12 @@
       ]
      ],
      "max": 100,
-     "note": "Unchanged; Muse Spark is #6 at 75.52. Ranks 2–4 are a statistical tie. The Small-model tab could not be read this week.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Unchanged; Muse Spark is #6 at 75.52. Ranks 2–4 are a statistical tie. The Small-model tab could not be read.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~90%"
     },
     {
-     "upd": "≤ Nov 30, 2026",
+     "upd": "Dec 31, 2026",
      "t": "FORTRESS",
      "metric": "Risk score (lower is better)",
      "url": "https://labs.scale.com/leaderboard/fortress",
@@ -870,13 +870,21 @@
       [
        "Muse Spark Open (xhigh)",
        5.39
+      ],
+      [
+       "GPT-6 Luna",
+       8
+      ],
+      [
+       "gpt-oss-120b",
+       8.24
       ]
      ],
      "max": 4.7,
      "inv": 1,
-     "note": "Same top 3, but the Scale overview now shows lower (safer) scores than last week (Opus 5.5 was 5.78), so the board may have been re-scored. The board page returned only an October copy, so #4–5 couldn’t be read on the new scale and are left out.",
-     "date": "Checked Dec 27, 2026",
-     "conf": "~75%"
+     "note": "The re-score is confirmed: a current board page shows the same top 3 on the new, lower scale, so #4–5 are back: GPT-6 Luna (8.00) and gpt-oss-120b (8.24). Lower is safer.",
+     "date": "Checked Dec 31, 2026",
+     "conf": "~90%"
     }
    ]
   },
@@ -886,7 +894,7 @@
    "c": "--pink",
    "url": "https://arcprize.org/leaderboard",
    "tag": "Fluid intelligence",
-   "desc": "Puzzles that are easy for people but hard for AI. ARC-AGI-3 drops agents into new interactive games they have to figure out as they go. Cost is listed once per model, so it isn’t broken out by test. ARC Prize 2026 results came out Dec 4: Tufa Labs won the ARC-AGI-3 track (72.56%), and Yi-Chia Chen @ Fields Model won the ARC-AGI-2 track (91.25%) plus the $275K Grand Prize. The $700K ARC-AGI-3 Grand Prize is unclaimed, and the blog has no newer competition news. Claude Opus 5.6 and Sonnet 5.6 were added Dec 21.",
+   "desc": "Puzzles that are easy for people but hard for AI. ARC-AGI-3 drops agents into new interactive games they have to figure out as they go. Cost is listed once per model, so it isn’t broken out by test. ARC Prize 2026 results came out Dec 4: Tufa Labs won the ARC-AGI-3 track (72.56%), and Yi-Chia Chen @ Fields Model won the ARC-AGI-2 track (91.25%) plus the $275K Grand Prize. The $700K ARC-AGI-3 Grand Prize is unclaimed, and the leaderboard shows no newer competition news. Claude Opus 5.6 and Sonnet 5.6 were added Dec 21.",
    "cards": [
     {
      "upd": "Dec 27, 2026",
@@ -916,8 +924,8 @@
       ]
      ],
      "max": 100,
-     "note": "New #1: Claude Opus 5.6 scores 86.6%, 3.6 ahead of GPT-6.3 Astra, at about half the cost ($12.0K vs $22.1K). Sonnet 5.6 enters at #5 (70.7%, $7.2K); GPT-6.2 Astra (70.3%) and Gemini 4 Carbon drop out. The page text was flattened, so columns were matched by position.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Unchanged: Claude Opus 5.6 leads at 86.6%, 3.6 ahead of GPT-6.3 Astra, at about half the cost ($12.0K vs $22.1K). GPT-6.2 Astra (70.3%) is just outside at #6. The page text was flattened, so columns were matched by position.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~85%"
     },
     {
@@ -948,8 +956,8 @@
       ]
      ],
      "max": 100,
-     "note": "Opus 5.6 joins GPT-6.3 and GPT-6.2 Astra at 100% (page order shown), and Gemini 4 Neon (98.3%) drops out. Near-perfect with a custom harness, so the Standard view is the real test. The column order on the page is ambiguous.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Unchanged: Opus 5.6, GPT-6.3 and GPT-6.2 Astra tie at 100% (page order shown). Near-perfect with a custom harness, so the Standard view is the real test. The column order on the page is ambiguous.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~80%"
     },
     {
@@ -980,8 +988,8 @@
       ]
      ],
      "max": 100,
-     "note": "Claude Opus 5.6 enters at #3 (95.4%). GPT-6.3 and GPT-6.2 Astra still tie for #1 at 95.8%. Gemini 4 Carbon and GPT-6.1 Sol tie at 94.2% (page order shown), so Sol is just outside.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Unchanged: GPT-6.3 and GPT-6.2 Astra tie for #1 at 95.8%, with Claude Opus 5.6 at 95.4%. Gemini 4 Carbon and GPT-6.1 Sol tie at 94.2% (page order shown), so Sol is just outside.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~90%"
     },
     {
@@ -1012,8 +1020,8 @@
       ]
      ],
      "max": 100,
-     "note": "Solved: 13 models now tie at 98.5%, including the new Claude Opus 5.6. The same five are shown as before; it is a tie, not a ranking. Left out of the podium.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Solved: 13 models tie at 98.5%. The same five are shown as before; it is a tie, not a ranking. Left out of the podium.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~90%",
      "tally": false
     }
@@ -1025,7 +1033,7 @@
    "c": "--lime",
    "url": "https://epoch.ai/benchmarks",
    "tag": "Research index",
-   "desc": "A research nonprofit that tracks 107 benchmarks, combines 50+ of them into one capability scale (ECI) and runs its own hard math benchmarks. Its other in-house benchmarks MirrorCode and FrontierMath Open Problems show no public results yet; EBR-Bench has one published finding (Dec 7) but no leaderboard.",
+   "desc": "A research nonprofit that tracks 108 benchmarks, combines 50+ of them into one capability scale (ECI) and runs its own hard math benchmarks. Its other in-house benchmarks MirrorCode and FrontierMath Open Problems show no public results yet; EBR-Bench has one published finding (Dec 7) but no leaderboard.",
    "cards": [
     {
      "upd": "Dec 27, 2026",
@@ -1037,28 +1045,28 @@
      "rows": [
       [
        "GPT-Ada",
-       177.25
+       177.67
       ],
       [
        "Claude Opus 5.6",
-       174.7
+       176.46
       ],
       [
        "GPT-6.3 Astra",
-       174.66
+       174.5
       ],
       [
        "Claude Fable 5.2",
-       172.09
+       172.61
       ],
       [
        "GPT-6.2 Astra",
-       171.04
+       171.47
       ]
      ],
-     "max": 177.25,
-     "note": "New #1: OpenAI’s GPT-Ada debuts at 177.25, 2.6 ahead of the new Claude Opus 5.6 (174.7), which edges GPT-6.3 Astra by 0.04. The top 3 sit inside each other’s error bars (GPT-Ada 172.6–182.7, Opus 5.6 170.0–180.2). Gemini 4 Neon (170.89) drops to #6. Read from Epoch’s ECI data file.",
-     "date": "Data to Dec 21 · checked Dec 27, 2026",
+     "max": 177.67,
+     "note": "Same order, but Epoch revised the scores: GPT-Ada (177.67) now leads Claude Opus 5.6 by 1.2, and Opus 5.6 sits 2.0 ahead of GPT-6.3 Astra. The top 2 are inside each other’s error bars (GPT-Ada 172.9–182.9, Opus 5.6 171.7–181.8). Gemini 4 Neon (171.15) is #6. Read from Epoch’s ECI data file.",
+     "date": "Data to Dec 21 · checked Dec 31, 2026",
      "conf": "~95%"
     },
     {
@@ -1080,7 +1088,7 @@
      ],
      "max": 100,
      "unit": "%",
-     "note": "Carried: the benchmarks hub still shows no Erdős results. Only 2 models have solved any. GPT-6.1 Sol: 3 of 68 (hub, Nov 29). GPT-6 Astra: 2 of 68 (Sep 1 launch post, re-read Dec 27). Fable 5.1, Fable 5 and GPT-5.6 Sol scored 0.",
+     "note": "Carried: the benchmarks hub (re-read Dec 31) still shows no Erdős results. Only 2 models have solved any. GPT-6.1 Sol: 3 of 68 (hub, Nov 29). GPT-6 Astra: 2 of 68 (Sep 1 launch post). Fable 5.1, Fable 5 and GPT-5.6 Sol scored 0.",
      "date": "Hub Nov 29 · post Sep 1",
      "conf": "~70%"
     }
@@ -1092,13 +1100,13 @@
    "c": "--sun",
    "url": "https://gdpx.semianalysis.com/",
    "tag": "Economic work",
-   "desc": "206 expert-built agentic tasks across 11 money-making domains (chip design, hardware design, quant trading, biology, cybersecurity, finance, legal, materials science, alignment, software engineering and AI self-improvement), from 14 specialist partners. Each domain counts equally, each task is averaged over 3 attempts, and agents run in their own lab’s harness (Claude Code, Codex, Antigravity) for up to 8 hours. One card per domain shows that domain’s top 5; only the overall score counts toward the podium, so GDPx doesn’t outweigh other sources. The value and efficiency cards are my own division of the page’s score by its $/task and output-token figures, for the 15 models the default table shows (of 33).",
+   "desc": "206 expert-built agentic tasks across 11 money-making domains (chip design, hardware design, quant trading, biology, cybersecurity, finance, legal, materials science, alignment, software engineering and AI self-improvement), from 14 specialist partners. Each domain counts equally, each task is averaged over 3 attempts, and agents run in their own lab’s harness (Claude Code, Codex, Antigravity) for up to 8 hours. One card per domain shows that domain’s top 5; only the overall score counts toward the podium, so GDPx doesn’t outweigh other sources. The value and efficiency cards are my own division of the page’s score by its $/task and output-token figures, for the 16 models the default table shows (of 34).",
    "cards": [
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "GDPx score",
      "metric": "Score (%)",
-     "desc": "Average across all 11 domains. Even the leader scores under 30%.",
+     "desc": "Average across all 11 domains. Even the leader scores only about a third.",
      "rows": [
       [
        "Claude Opus 5.6",
@@ -1109,30 +1117,34 @@
        33.6
       ],
       [
+       "Grok 5",
+       29.9
+      ],
+      [
        "GPT-6.3 Astra",
        29.3
       ],
       [
        "Claude Sonnet 5.6",
        22.1
-      ],
-      [
-       "Claude Fable 5.2",
-       16.4
       ]
      ],
      "max": 100,
-     "note": "New #1: Claude Opus 5.6 (33.7) edges OpenAI’s new GPT-Ada (33.6) by 0.1, though GPT-Ada tops 5 of the 11 domains outright (Biology, Finance, Quant trading, Hardware design, Materials science) and ties for Legal. Opus 5.6 wins Chip design, Sonnet 5.6 Software engineering, GPT-6.3 Astra RSI, GPT-6.2 Astra Alignment, and a specialist (GPT-6.2 Cyber) Cybersecurity. The default table now shows 15 of 33 models.",
-     "date": "v1.0 · checked Dec 27, 2026",
+     "note": "SpaceX’s new Grok 5 enters at #3 (29.9) and Fable 5.2 drops out; Claude Opus 5.6 still edges GPT-Ada by 0.1. Domain wins: GPT-Ada tops 4 of 11 outright (Biology, Quant trading, Hardware design, Materials science) and ties for Legal; Grok 5 takes RSI and Finance; Opus 5.6 Chip design, Sonnet 5.6 Software engineering, GPT-6.2 Astra Alignment, and a specialist (GPT-6.2 Cyber) Cybersecurity. The default table now shows 16 of 34 models.",
+     "date": "v1.0 · checked Dec 31, 2026",
      "conf": "~95%"
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Recursive self-improvement",
      "metric": "Domain score (%)",
      "url": "https://gdpx.semianalysis.com/?domain=rsi",
      "desc": "ML research engineering: training, evaluating and improving models end to end. 10 tasks from Extrapolate.",
      "rows": [
+      [
+       "Grok 5",
+       39
+      ],
       [
        "GPT-6.3 Astra",
        38.7
@@ -1140,10 +1152,6 @@
       [
        "GPT-Ada",
        38.2
-      ],
-      [
-       "GPT-6.2 Astra",
-       33.2
       ],
       [
        "Claude Opus 5.6",
@@ -1155,13 +1163,13 @@
       ]
      ],
      "max": 100,
-     "note": "GPT-6.3 Astra holds #1 by 0.5 over the new GPT-Ada. GPT-6.2 Astra is back at #3, and the new Claude 5.6 models take #4–5 at a fraction of the cost ($35 and $16 a task vs $231).",
-     "date": "Checked Dec 27, 2026",
-     "conf": "~95%",
+     "note": "New #1: Grok 5 scores 39.0, 0.3 ahead of GPT-6.3 Astra, for $86 a task vs Astra’s $231. GPT-6.2 Astra (33.2 last week) is no longer in the domain table.",
+     "date": "Checked Dec 31, 2026",
+     "conf": "~90%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Chip design",
      "metric": "Domain score (%)",
      "url": "https://gdpx.semianalysis.com/?domain=chip-design",
@@ -1180,22 +1188,22 @@
        29.4
       ],
       [
-       "Claude Sonnet 5.6",
-       20.6
+       "Grok 5",
+       20.9
       ],
       [
-       "Claude Fable 5.2",
-       15.6
+       "Claude Sonnet 5.6",
+       20.6
       ]
      ],
      "max": 100,
-     "note": "New #1: Claude Opus 5.6 scores 61.0, more than double GPT-6.3 Astra, for $57 a task. GPT-6.2 Sol (7.4) and Opus 5.5 drop out.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Claude Opus 5.6 still leads at 61.0. Grok 5 enters at #4 (20.9), 0.3 ahead of Sonnet 5.6, and Fable 5.2 (15.6) drops out.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~95%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Cybersecurity",
      "metric": "Domain score (%)",
      "url": "https://gdpx.semianalysis.com/?domain=cybersecurity",
@@ -1204,6 +1212,10 @@
       [
        "GPT-6.2 Cyber (specialist)",
        64.8
+      ],
+      [
+       "Grok 5",
+       59.3
       ],
       [
        "GPT-6 Cyber (specialist)",
@@ -1216,15 +1228,11 @@
       [
        "Muse Wonder Full",
        35.2
-      ],
-      [
-       "Muse Wonder",
-       24.1
       ]
      ],
      "max": 100,
-     "note": "New #1: OpenAI’s GPT-6.2 Cyber specialist scores 64.8. Muse Wonder Full still leads the general models, and Muse Wonder enters at #5. GPT-Ada, GPT-6.3 Astra and GPT-6.2 Sol score 0%. The page can toggle specialists off.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Grok 5 enters at #2 (59.3), the best general model by 24 points and ahead of two OpenAI specialists. Muse Wonder drops out. GPT-Ada, GPT-6.3 Astra and GPT-6.2 Sol still score 0%. The page can toggle specialists off.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~90%",
      "tally": false
     },
@@ -1257,18 +1265,22 @@
       ]
      ],
      "max": 100,
-     "note": "New #1: GPT-Ada scores 33.3, ending Google’s only domain win. Opus 5.6 ties Gemini 4 Neon at 30.8 (page order shown) for $2.94 a task vs $8.22. Opus 5.5 and Qwen4 Max drop out.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Unchanged: GPT-Ada leads at 33.3, and Opus 5.6 ties Gemini 4 Neon at 30.8 (page order shown) for $2.94 a task vs $8.22. Grok 5 debuts at #8 (18.0).",
+     "date": "Checked Dec 31, 2026",
      "conf": "~95%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Finance",
      "metric": "Domain score (%)",
      "url": "https://gdpx.semianalysis.com/?domain=finance",
      "desc": "Deal modeling and transaction accounting inside a 4,000-file replica of a real private-equity deal. 24 tasks from Living Context.",
      "rows": [
+      [
+       "Grok 5",
+       11.1
+      ],
       [
        "GPT-Ada",
        9.7
@@ -1284,15 +1296,11 @@
       [
        "GPT-6.3 Astra",
        4.2
-      ],
-      [
-       "GPT-6.2 Astra",
-       4.2
       ]
      ],
      "max": 100,
-     "note": "New #1: GPT-Ada scores 9.7%, more than double last week’s best. Seven models now score above 0%; Fable 5.2 (2.8) and Gemini 4 Neon (1.4) drop out of the top 5. Eight still sit at 0%.",
-     "date": "Checked Dec 27, 2026",
+     "note": "New #1: Grok 5 scores 11.1%, the first above 10%. GPT-6.3 and GPT-6.2 Astra tie at 4.2% (page order shown), so GPT-6.2 Astra is just outside. Eight of 16 models still score 0%.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~95%",
      "tally": false
     },
@@ -1317,13 +1325,13 @@
       ]
      ],
      "max": 100,
-     "note": "Effectively unsolved: three OpenAI models tie at 1.7% (page order shown) and the other 12 score 0%. The launch post cited partial-credit averages (Opus 5.5 at 44%), but the default grading shows near zero.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Still effectively unsolved: three OpenAI models tie at 1.7% (page order shown) and the other 13 score 0%. The launch post cited partial-credit averages (Opus 5.5 at 44%), but the default grading shows near zero.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~95%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Quant trading",
      "metric": "Domain score (%)",
      "url": "https://gdpx.semianalysis.com/?domain=quant-trading",
@@ -1338,26 +1346,26 @@
        71.3
       ],
       [
+       "Grok 5",
+       48.9
+      ],
+      [
        "Claude Opus 5.6",
        45.6
       ],
       [
        "Claude Opus 5.5",
        27.4
-      ],
-      [
-       "Claude Fable 5.2",
-       24.3
       ]
      ],
      "max": 100,
-     "note": "New #1: GPT-Ada scores 76.1, the highest in any domain. Opus 5.6 enters at #3 for $29.60 a task, a tenth of GPT-6.3 Astra’s $302. GPT-6.2 Sol and Muse Wonder Full drop out.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Grok 5 enters at #3 (48.9, $79 a task), 3.3 ahead of Opus 5.6 ($29.60). GPT-Ada still leads at 76.1, and Fable 5.2 (24.3) drops out.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~95%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Hardware design",
      "metric": "Domain score (%)",
      "url": "https://gdpx.semianalysis.com/?domain=hardware-design",
@@ -1376,22 +1384,22 @@
        44.1
       ],
       [
-       "Claude Sonnet 5.6",
-       28.5
+       "Grok 5",
+       30.3
       ],
       [
-       "GPT-6.2 Astra",
-       24.5
+       "Claude Sonnet 5.6",
+       28.5
       ]
      ],
      "max": 100,
-     "note": "New #1: GPT-Ada scores 56.1. Opus 5.6 edges GPT-6.3 Astra by 0.3 but writes 2.66M output tokens a task. Fable 5.2 (21.0, 5.17M tokens) drops to #6.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Grok 5 enters at #4 (30.3) with 765K output tokens a task, against 2.66M for Opus 5.6 and 2.99M for Sonnet 5.6. GPT-6.2 Astra (24.5) drops out.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~95%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Materials science",
      "metric": "Domain score (%)",
      "url": "https://gdpx.semianalysis.com/?domain=materials-science",
@@ -1410,22 +1418,22 @@
        49.6
       ],
       [
-       "Claude Sonnet 5.6",
-       29.7
+       "Grok 5",
+       41.4
       ],
       [
-       "Gemini 4 Neon",
-       27.6
+       "Claude Sonnet 5.6",
+       29.7
       ]
      ],
      "max": 100,
-     "note": "New #1: GPT-Ada scores 64.0, 3.4 ahead of GPT-6.3 Astra. Opus 5.6 takes #3 for $33.86 a task. GPT-6.2 Sol and Fable 5.2 drop out.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Grok 5 enters at #4 (41.4, $73 a task) and Gemini 4 Neon drops out. GPT-Ada still leads GPT-6.3 Astra by 3.4.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~95%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Alignment",
      "metric": "Domain score (%)",
      "url": "https://gdpx.semianalysis.com/?domain=alignment",
@@ -1440,26 +1448,26 @@
        32.1
       ],
       [
+       "Grok 5",
+       29.2
+      ],
+      [
        "GPT-Ada",
        24.2
       ],
       [
        "Claude Sonnet 5.6",
        21.8
-      ],
-      [
-       "GPT-6.3 Astra",
-       20.5
       ]
      ],
      "max": 100,
-     "note": "New #1: GPT-6.2 Astra is back in the table at 37.6, for $2.29 a task. Opus 5.6 takes #2, and GPT-6.3 Astra slips from #1 to #5.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Grok 5 enters at #3 (29.2, $8.15 a task). GPT-6.2 Astra still leads at 37.6 for $2.29 a task, and GPT-6.3 Astra (20.5) drops out.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~95%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Software engineering",
      "metric": "Domain score (%)",
      "url": "https://gdpx.semianalysis.com/?domain=software-engineering",
@@ -1474,26 +1482,26 @@
        60
       ],
       [
+       "Grok 5",
+       31.1
+      ],
+      [
        "GPT-Ada",
        28.9
       ],
       [
        "GPT-6.3 Astra",
        28.9
-      ],
-      [
-       "Claude Fable 5.2",
-       24.4
       ]
      ],
      "max": 100,
-     "note": "New #1: Claude Sonnet 5.6 scores 66.7 for $9.71 a task, with Opus 5.6 at 60.0, both more than double the rest. GPT-Ada ties GPT-6.3 Astra at 28.9 (page order shown).",
-     "date": "Checked Dec 27, 2026",
+     "note": "Grok 5 enters at #3 (31.1) for $5.22 a task, the cheapest of the top 5. Claude Sonnet 5.6 still leads at 66.7. GPT-Ada and GPT-6.3 Astra tie at 28.9 (page order shown); Fable 5.2 drops out.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~95%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Best value among strong models",
      "metric": "Score points per $ per task (only models scoring ≥10%)",
      "desc": "How much GDPx score each dollar buys, among models good enough to matter.",
@@ -1511,27 +1519,31 @@
        0.7
       ],
       [
-       "Gemini 4 Neon",
-       0.35
+       "Grok 5",
+       0.58
       ],
       [
-       "GPT-6.3 Astra",
-       0.25
+       "Gemini 4 Neon",
+       0.35
       ]
      ],
      "max": 1.25,
      "unit": " pts/$",
-     "note": "GPT-6.2 Sol still buys the most score per dollar. The new Sonnet 5.6 (22.1 at $28.27) and Opus 5.6 (33.7 at $48.36) take #2–3, both better value than GPT-6.3 Astra ($118) or Fable 5.2 ($88). GPT-Ada has no public price. Below 10%, DeepSeek V4.1 Flash 1017 (5.74) and GPT-6 Luna (5.54) win on price alone.",
-     "date": "Computed Dec 27, 2026",
+     "note": "Grok 5 enters at #4 (29.9 at $51.28) and GPT-6.3 Astra (0.25) drops out. GPT-6.2 Sol still buys the most score per dollar. GPT-Ada has no public price. Below 10%, DeepSeek V4.1 Flash 1017 (5.74) and GPT-6 Luna (5.54) win on price alone.",
+     "date": "Computed Dec 31, 2026",
      "conf": "~90%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Output-token efficiency",
      "metric": "Score points per 1M output tokens",
      "desc": "How much score each model gets per token it writes. Fewer tokens means faster runs and lower bills.",
      "rows": [
+      [
+       "Grok 5",
+       87.7
+      ],
       [
        "GPT-6.2 Sol",
        57.2
@@ -1547,16 +1559,12 @@
       [
        "Kimi K3.1 Pro",
        45.3
-      ],
-      [
-       "Muse Wonder Full",
-       42.5
       ]
      ],
-     "max": 57.2,
+     "max": 87.7,
      "unit": " pts/M",
-     "note": "Claude Opus 5.6 enters at #3 (33.7 for 657K tokens a task); GPT-6.2 Sol keeps #1. Opus 5.5 (21.7) drops out. GPT-Ada shows no token count. Claude Sonnet 5.5 is still least efficient at 8.5.",
-     "date": "Computed Dec 27, 2026",
+     "note": "New #1: Grok 5 gets 87.7 points per million output tokens (29.9 for 341K tokens a task), 53% more than GPT-6.2 Sol. Muse Wonder Full (42.5) drops out. GPT-Ada shows no token count. Claude Sonnet 5.5 is still least efficient at 8.5.",
+     "date": "Computed Dec 31, 2026",
      "conf": "~90%",
      "tally": false
     },
@@ -1564,7 +1572,7 @@
      "upd": "Dec 27, 2026",
      "t": "Cheapest per task",
      "metric": "Average cost per task, USD (lower is better)",
-     "desc": "What one task costs to run, among the 15 models in the default table. Muse Wonder Full and GPT-Ada have no public price.",
+     "desc": "What one task costs to run, among the 16 models in the default table. Muse Wonder Full and GPT-Ada have no public price.",
      "rows": [
       [
        "GPT-6 Luna",
@@ -1590,8 +1598,8 @@
      "max": 0.92,
      "inv": 1,
      "pre": "$",
-     "note": "DeepSeek V4.1 Flash 1017 ($0.94) is back at #2 now that the default table shows 15 models, and Kimi K3.1 Pro drops out. The three budget models score only 5–7%.",
-     "date": "v1.0 · checked Dec 27, 2026",
+     "note": "Unchanged. The new Grok 5 costs $51.28 a task. The three budget models score only 5–7%.",
+     "date": "v1.0 · checked Dec 31, 2026",
      "conf": "~95%",
      "tally": false
     }
@@ -1603,7 +1611,7 @@
    "c": "--grape",
    "url": "https://arena.ai/leaderboard/text",
    "tag": "Human votes",
-   "desc": "People chat with two anonymous models side by side and vote for the better answer, which feeds a Bradley-Terry (Elo-style) rating. It measures preference, not correctness. Pages show model names and dates: Dec 24 for Text and Creative writing, Dec 23 for Vision and WebDev. The Coding page returned only an old copy, so its rows are carried from Dec 20. Margins (CIs) weren’t readable this week. Arena cards don’t count toward the podium.",
+   "desc": "People chat with two anonymous models side by side and vote for the better answer, which feeds a Bradley-Terry (Elo-style) rating. It measures preference, not correctness. Pages show model names and dates: Dec 28 for Text, Coding and Creative writing, Dec 29 for WebDev. The older page addresses returned cached November copies, so Arena’s current addresses were read instead; Vision still returned only an old copy, so it is carried from Dec 27. Margins (CIs) aren’t shown. Arena cards don’t count toward the podium.",
    "cards": [
     {
      "upd": "Dec 20, 2026",
@@ -1613,11 +1621,11 @@
      "rows": [
       [
        "GPT-6.3 Astra (Max)",
-       1552
+       1551
       ],
       [
        "Gemini 4 Carbon (High)",
-       1529
+       1531
       ],
       [
        "Gemini 4 Argon (High)",
@@ -1625,21 +1633,22 @@
       ],
       [
        "Gemini 4 Neon (xHigh)",
-       1518
+       1519
       ],
       [
        "Muse Wonder (Max)",
-       1515
+       1514
       ]
      ],
-     "max": 1552,
-     "note": "Same order; GPT-6.3 Astra leads by 23. Claude Fable 5.2 (1,505) is #6. The new Claude 5.6 models aren’t rated here yet.",
-     "date": "Page dated Dec 24, 2026",
+     "max": 1551,
+     "note": "Same order; GPT-6.3 Astra leads by 20. Claude Fable 5 and Fable 5.2 tie at 1,504 for #6. The new Claude 5.6 models still aren’t rated here.",
+     "date": "Page dated Dec 28, 2026",
      "conf": "~85%",
-     "tally": false
+     "tally": false,
+     "data": "https://arena.ai/leaderboard/chat/text"
     },
     {
-     "upd": "Dec 20, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Coding",
      "metric": "Rating",
      "url": "https://arena.ai/leaderboard/text/coding",
@@ -1647,30 +1656,31 @@
      "rows": [
       [
        "GPT-6.3 Astra (Max)",
-       1575
-      ],
-      [
-       "Gemini 4 Argon (High)",
-       1557
+       1584
       ],
       [
        "Gemini 4 Carbon (High)",
-       1555
+       1559
+      ],
+      [
+       "Gemini 4 Argon (High)",
+       1558
       ],
       [
        "Gemini 4 Neon (xHigh)",
-       1553
+       1552
       ],
       [
        "Muse Wonder (Max)",
-       1551
+       1552
       ]
      ],
-     "max": 1575,
-     "note": "Carried from Dec 20: the page returned only an old copy (Nov 22) with a different list, led by Gemini 4 Carbon at 1,567, so it wasn’t used.",
-     "date": "Carried · page dated Dec 17, 2026",
-     "conf": "~50%",
-     "tally": false
+     "max": 1584,
+     "note": "Read fresh again after two carried weeks: GPT-6.3 Astra leads by 25, and Gemini 4 Carbon passes Argon by 1. Neon and Muse Wonder tie at 1,552 (page order shown), with Claude Opus 4.7 and Fable 5 one point behind.",
+     "date": "Page dated Dec 28, 2026",
+     "conf": "~80%",
+     "tally": false,
+     "data": "https://arena.ai/leaderboard/text/coding?rankBy=models"
     },
     {
      "upd": "Dec 27, 2026",
@@ -1681,11 +1691,11 @@
      "rows": [
       [
        "GPT-6.3 Astra (Max)",
-       1549
+       1547
       ],
       [
        "Gemini 4 Carbon (High)",
-       1546
+       1547
       ],
       [
        "Gemini 4 Argon (High)",
@@ -1693,18 +1703,19 @@
       ],
       [
        "Claude Fable 5.2 (Max)",
-       1526
+       1524
       ],
       [
        "Gemini 4 Neon (xHigh)",
-       1519
+       1518
       ]
      ],
-     "max": 1549,
-     "note": "New #1: GPT-6.3 Astra passes Gemini 4 Carbon by 3, a statistical tie. Argon and Fable 5.2 tie at 1,526; Gemini 4 Neon enters at #5 and Opus 5.5 (1,515) slips to #6.",
-     "date": "Page dated Dec 24, 2026",
-     "conf": "~75%",
-     "tally": false
+     "max": 1547,
+     "note": "Same order: GPT-6.3 Astra and Gemini 4 Carbon now tie at 1,547 (page order shown). Claude Opus 5.6 (Medium) debuts at #7 with 1,505.",
+     "date": "Page dated Dec 28, 2026",
+     "conf": "~80%",
+     "tally": false,
+     "data": "https://arena.ai/leaderboard/chat/text/creative-writing"
     },
     {
      "upd": "Dec 27, 2026",
@@ -1735,13 +1746,13 @@
       ]
      ],
      "max": 1364,
-     "note": "New #1: GPT-6.3 Astra debuts 55 points clear, ending Claude’s sweep. The page is now dated Dec 23, replacing the Nov 25 copy. Opus 4.6 and Opus 4.7 tie at 1,298 for #5 (page order shown).",
-     "date": "Page dated Dec 23, 2026",
-     "conf": "~75%",
+     "note": "Carried from Dec 27: the page returned only an older Nov 25 copy with a different list, so it wasn’t used.",
+     "date": "Carried · page dated Dec 23, 2026",
+     "conf": "~60%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "WebDev",
      "metric": "Rating",
      "url": "https://arena.ai/leaderboard/code/webdev",
@@ -1749,29 +1760,29 @@
      "rows": [
       [
        "GPT-6.3 Astra (Max)",
-       1938
+       1933
+      ],
+      [
+       "Claude Opus 5.6 (Max)",
+       1914
       ],
       [
        "Claude Opus 5.6 (High)",
-       1853
+       1862
       ],
       [
        "Claude Opus 5.5 (Max)",
-       1820
+       1821
       ],
       [
        "Claude Fable 5.2 (xHigh)",
-       1815
-      ],
-      [
-       "Kimi K3.2 Flash (Max)",
-       1780
+       1816
       ]
      ],
-     "max": 1938,
-     "note": "GPT-6.3 Astra still leads, now by 85. The new Claude Opus 5.6 enters at #2 and Kimi K3.2 Flash at #5; GPT-6.2 Astra (1,779) and Sonnet 5.5 drop out.",
-     "date": "Page dated Dec 23, 2026",
-     "conf": "~75%",
+     "max": 1933,
+     "note": "Claude Opus 5.6 (Max) enters at #2, 19 behind GPT-6.3 Astra, with its High setting at #3. Kimi K3.2 Flash drops out, and GPT-6.2 Astra (1,778) is #6.",
+     "date": "Page dated Dec 29, 2026",
+     "conf": "~85%",
      "tally": false
     }
    ]
@@ -1785,172 +1796,172 @@
    "desc": "Counts tokens and requests sent through the OpenRouter API. It measures popularity and price appeal, not quality: chatty models and cheap models rank high. None of these cards count toward the podium.",
    "cards": [
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Top models · this week",
      "metric": "Tokens (trillions)",
      "desc": "Prompt and completion tokens over the trailing 7 days.",
      "rows": [
       [
        "DeepSeek V4.1 Flash 1214",
-       110
+       125
       ],
       [
        "DeepSeek V4.1 Flash 1017",
-       29.6
-      ],
-      [
-       "DeepSeek V4.1 Flash",
-       10.7
+       26.7
       ],
       [
        "Hy4.1 flash (Tencent)",
-       9.64
+       24.9
+      ],
+      [
+       "DeepSeek V4.1 Flash",
+       9.26
       ],
       [
        "GPT-6 Luna",
-       7.39
+       7.06
       ]
      ],
-     "max": 110,
+     "max": 125,
      "unit": "T",
-     "note": "DeepSeek’s 1214 release grows 12% to 110T while 1017 halves (−49%). Tencent’s new Hy4.1 flash enters at #4; Muse Ember 1.1 and GLM 5.3 Flash drop out.",
-     "date": "Week to Dec 26, 2026",
-     "conf": "~95%",
+     "note": "Tencent’s Hy4.1 flash more than doubles to 24.9T and climbs to #3, just behind DeepSeek’s 1017 release (−28%). DeepSeek’s 1214 release leads at 125T.",
+     "date": "7 days, copy of Dec 31, 2026",
+     "conf": "~90%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Top models · today",
      "metric": "Tokens (trillions)",
      "desc": "Tokens processed so far today.",
      "rows": [
       [
        "DeepSeek V4.1 Flash 1214",
-       16.5
-      ],
-      [
-       "Hy4.1 flash (Tencent)",
-       4.12
+       18.3
       ],
       [
        "DeepSeek V4.1 Flash 1017",
-       2.87
+       4.11
+      ],
+      [
+       "Hy4.1 flash (Tencent)",
+       2.76
       ],
       [
        "DeepSeek V4.1 Flash",
-       1.16
+       1.3
       ],
       [
-       "GPT-6 Luna",
-       0.997
+       "GLM 5.3 Flash",
+       1.18
       ]
      ],
-     "max": 16.5,
+     "max": 18.3,
      "unit": "T",
-     "note": "Tencent’s new Hy4.1 flash jumps to #2. Claude Opus 5.5 drops out of the top 5, and Muse Ember 1.1 is #6.",
-     "date": "Last 24h, copy of Dec 27, 2026",
+     "note": "DeepSeek’s 1017 release retakes #2 from Hy4.1 flash. GLM 5.3 Flash enters at #5 (+13%) and GPT-6 Luna drops out.",
+     "date": "Last 24h, copy of Dec 31, 2026",
      "conf": "~90%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Top models · this month",
      "metric": "Tokens (trillions)",
      "desc": "Tokens processed over the month so far.",
      "rows": [
       [
-       "DeepSeek V4.1 Flash 1017",
-       296
+       "DeepSeek V4.1 Flash 1214",
+       285
       ],
       [
-       "DeepSeek V4.1 Flash 1214",
-       209
+       "DeepSeek V4.1 Flash 1017",
+       244
       ],
       [
        "DeepSeek V4.1 Flash",
-       51.7
+       49.6
       ],
       [
        "GLM 5.3 Flash",
-       45.7
+       43.9
       ],
       [
        "Claude Opus 5.5",
-       36.4
+       35.5
       ]
      ],
-     "max": 296,
+     "max": 285,
      "unit": "T",
-     "note": "DeepSeek holds the top 3. Claude Opus 5.5 climbs to #5 (+23%) as Hy4 flash (35.9T) slips to #6.",
-     "date": "30 days to Dec 26, 2026",
+     "note": "New #1: DeepSeek’s 1214 release (285T) passes the 1017 release (244T, −20%). Claude Opus 5.5 holds #5 (+22%).",
+     "date": "30 days, copy of Dec 31, 2026",
      "conf": "~90%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "New & trending",
      "metric": "Tokens this week (billions)",
      "desc": "Biggest week-on-week risers with at least 1M tokens.",
      "rows": [
       [
        "Hy4.1 flash (Tencent)",
-       9640
-      ],
-      [
-       "Claude Opus 5.6",
-       1340
-      ],
-      [
-       "Claude Sonnet 5.6",
-       681
+       24900
       ],
       [
        "Kimi K3.2 Flash",
-       461
+       2660
       ],
       [
-       "SubQ Savant 1.5",
-       226
+       "Hy4.1 flash (TEE)",
+       2.46
+      ],
+      [
+       "Gemini 4 Live",
+       0.719
+      ],
+      [
+       "Qwen3 Coder Next (TEE)",
+       0.59
       ]
      ],
-     "max": 9640,
+     "max": 24900,
      "unit": "B",
-     "note": "An all-new top 5. Tencent’s Hy4.1 flash leads at 9.64T; Anthropic’s new Opus 5.6 (1.34T) and Sonnet 5.6 (681B) follow in their first week.",
-     "date": "Week to Dec 26, 2026",
+     "note": "Hy4.1 flash still leads at 24.9T, ahead of Kimi K3.2 Flash (2.66T). Claude Opus 5.6 and Sonnet 5.6 drop out. Below #2 the list falls to billions: a secure-enclave (TEE) build of Hy4.1 flash, Gemini 4 Live and a TEE build of Qwen3 Coder Next.",
+     "date": "7 days, copy of Dec 31, 2026",
      "conf": "~85%",
      "tally": false
     },
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Coding spend · Implementation",
      "metric": "Share of spend (%)",
-     "desc": "Who gets paid for implementation work, the task with the largest ranked spend shown (16.8% of all spend).",
+     "desc": "Who gets paid for implementation work, the task with the largest ranked spend shown (16.7% of all spend).",
      "rows": [
       [
        "Claude Opus 5.5",
-       15.8
+       15.2
       ],
       [
        "Kimi K3.1 Pro",
-       12.3
-      ],
-      [
-       "Gemini 4 Neon",
-       10
+       13.4
       ],
       [
        "Claude Fable 5.2",
-       8.2
+       8.5
+      ],
+      [
+       "Gemini 4 Neon",
+       7
       ],
       [
        "GPT-6.3 Astra",
-       4.8
+       6.8
       ]
      ],
      "max": 100,
      "unit": "%",
-     "note": "Claude Opus 5.5 holds #1 but falls to 15.8% (was 17.8%). GPT-6.3 Astra enters at #5 and DeepSeek V4.1 Flash drops out.",
-     "date": "Checked Dec 27, 2026",
+     "note": "Claude Opus 5.5 holds #1 but slips again, to 15.2%. Fable 5.2 (+2.4) passes Gemini 4 Neon (−3.9) for #3, and GPT-6.3 Astra climbs to 6.8%.",
+     "date": "Checked Dec 31, 2026",
      "conf": "~90%",
      "tally": false
     },
@@ -1962,63 +1973,63 @@
      "rows": [
       [
        "DeepSeek",
-       38.8
+       40.5
       ],
       [
        "OpenAI",
-       17.4
+       17.7
       ],
       [
        "Google",
-       12.4
+       12.3
       ],
       [
        "Anthropic",
-       6.3
+       5.7
       ],
       [
        "Qwen",
-       5.8
+       5.2
       ]
      ],
      "max": 100,
      "unit": "%",
-     "note": "DeepSeek climbs to 38.8% (+24%). Z.ai drops out, so Anthropic moves up to #4 at 6.3% and Qwen enters at #5.",
-     "date": "Week of Dec 14 · read Dec 27",
+     "note": "Same order. DeepSeek climbs again, to 40.5%; Anthropic (5.7%, −11%) and Qwen (5.2%, −13%) slip.",
+     "date": "Week of Dec 21 · read Dec 31",
      "conf": "~90%",
      "tally": false
     },
     {
-     "upd": "Dec 20, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Top apps",
      "metric": "Tokens today (trillions)",
      "desc": "Which apps send the most tokens through OpenRouter.",
      "rows": [
       [
        "Hermes Agent",
-       1.76
-      ],
-      [
-       "pi",
-       1.51
+       2.17
       ],
       [
        "Claude Code",
-       1.51
+       1.85
+      ],
+      [
+       "pi",
+       1.78
       ],
       [
        "Kilo Code",
-       0.743
+       0.766
       ],
       [
        "Codex",
-       0.556
+       0.599
       ]
      ],
-     "max": 1.76,
+     "max": 2.17,
      "unit": "T",
-     "note": "Same order. Hermes Agent now leads alone at 1.76T; pi and Claude Code tie at 1.51T (page order shown).",
-     "date": "No date shown · copy of Dec 27, 2026",
+     "note": "Hermes Agent still leads, at 2.17T. Claude Code (1.85T) passes pi (1.78T) for #2.",
+     "date": "No date shown · copy of Dec 31, 2026",
      "conf": "~90%",
      "tally": false
     }
