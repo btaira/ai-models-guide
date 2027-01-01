@@ -93,14 +93,17 @@ document.addEventListener('click', e => {
   $('model').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 });
 
-/* Leaderboards */
+/* Leaderboards. A card whose upd is the read date had a model enter, leave or move in this refresh. */
+const moved = DATA.boards.map(b => [b.n, b.cards.filter(c => c.upd === DATA.read).length]).filter(x => x[1]);
+$('moved').hidden = !moved.length;
+if (moved.length) $('moved').innerHTML = `<b>${moved.reduce((n, x) => n + x[1], 0)} of ${DATA.boards.flatMap(b => b.cards).length} rankings changed order on ${esc(DATA.read)}:</b> ${moved.map(x => esc(x[0]) + '\u00a0' + x[1]).join(', ')}.`;
 $('srcs').innerHTML = DATA.boards.map((b, i) => `<label><input type="radio" name="src" id="src-${i}"${i ? '' : ' checked'}>${esc(b.n)}</label>`).join('');
 const show = () => {
   const b = DATA.boards[DATA.boards.findIndex((_, i) => $('src-' + i).checked)];
-  $('srcd').innerHTML = `${esc(b.d)} <a href="${esc(b.url)}">Open ${esc(b.n)}</a>`;
+  $('srcd').innerHTML = `<p>${esc(b.d)} <a href="${esc(b.url)}">Open ${esc(b.n)}</a></p>${b.more ? `<details><summary>More about this source</summary><p>${esc(b.more)}</p></details>` : ''}`;
   $('cards').innerHTML = b.cards.map(c => {
     const w = v => Math.max(6, Math.min(100, (c.inv ? c.max / v : v / c.max) * 100)), low = parseInt(c.conf.replace(/\D/g, ''), 10) < 80;
-    return `<article><h3>${esc(c.t)}</h3><p class="on">${esc(c.m)}</p><ol>${c.rows.map(r => `<li><i style="width:${w(r[1])}%"></i>${r[2] ? `<button class="nm" type="button" data-model="${esc(r[2])}">${esc(r[0])}</button>` : `<span>${esc(r[0])}</span>`}<b>${c.pre ? usd(r[1]) : r[1]}${esc(c.unit)}</b></li>`).join('')}</ol>
+    return `<article>${c.upd === DATA.read ? '<span class="bb moved">Order changed</span>' : ''}<h3>${esc(c.t)}</h3><p class="on">${esc(c.m)}</p><ol>${c.rows.map(r => `<li><i style="width:${w(r[1])}%"></i>${r[2] ? `<button class="nm" type="button" data-model="${esc(r[2])}">${esc(r[0])}</button>` : `<span>${esc(r[0])}</span>`}<b>${c.pre ? usd(r[1]) : r[1]}${esc(c.unit)}</b></li>`).join('')}</ol>
     <details><summary>What changed</summary><p>${esc(c.note)}</p></details><p class="on">${esc(c.date)}, <span class="${low ? 'conf' : ''}">${esc(c.conf)} sure</span>. <a href="${esc(c.url)}">Source</a></p></article>`;
   }).join('');
 };

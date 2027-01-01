@@ -88,7 +88,8 @@ for m in models:
 names = {m["n"] for m in models}
 boards = []
 for x in B:
-    boards.append(dict(n=x["name"].replace(" (SEAL)", ""), tag=x["tag"], url=x["url"], d=x["desc"].split(". ")[0].rstrip(".") + ".", cards=[dict(t=b["t"], m=b["metric"], d=b["desc"], rows=[[r[0], r[1], base(r[0]) if base(r[0]) in names else ""] for r in b["rows"]], max=b["max"], inv=b.get("inv", 0), pre=b.get("pre", ""), unit=b.get("unit", ""), note=b["note"], date=b["date"], conf=b["conf"], url=b.get("url", x["url"]), skill=b.get("tally") is not False) for b in x["cards"]]))
+    intro, _, more = x["desc"].partition(". ")  # the first sentence always shows; the rest opens on request
+    boards.append(dict(n=x["name"].replace(" (SEAL)", ""), tag=x["tag"], url=x["url"], d=intro.rstrip(".") + ".", more=more, cards=[dict(t=b["t"], m=b["metric"], d=b["desc"], rows=[[r[0], r[1], base(r[0]) if base(r[0]) in names else ""] for r in b["rows"]], max=b["max"], inv=b.get("inv", 0), pre=b.get("pre", ""), unit=b.get("unit", ""), note=b["note"], date=b["date"], upd=b["upd"], conf=b["conf"], url=b.get("url", x["url"]), skill=b.get("tally") is not False) for b in x["cards"]]))
 cards = [c for x in boards for c in x["cards"]]
 tally = {}
 for c in cards:

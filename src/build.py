@@ -1,8 +1,9 @@
 """Builds ../index.html: page_kit shell + data.py + four painted drawings. See the README for how to run it."""
-VERSION = "v2.4"
+VERSION = "v2.5"
 import datetime as dt
 import json
 import re
+from collections import Counter
 
 import art
 import data as D
@@ -63,7 +64,8 @@ one = pk.heading("Everything on One Model", "One Model") + """
 
 boards = f"""<div class="two rev"><div>{pk.heading("Every Leaderboard, One Place", "Leaderboard")}
 <p>{len(cards)} rankings from {len(D.boards)} sources.{ref(10)} {skill} of them test skill. The rest measure cost, speed, votes or usage, so they earn no ribbons.</p>
-<fieldset class="chips"><legend>Source</legend><div id="srcs"></div></fieldset><p id="srcd"></p></div>{pk.art(svg["fair"])}</div>
+<p id="moved" class="changes" hidden></p>
+<fieldset class="chips"><legend>Source</legend><div id="srcs"></div></fieldset><div id="srcd" class="srcd"></div></div>{pk.art(svg["fair"])}</div>
 <div id="cards" class="bcards"></div>"""
 
 bill = f"""{pk.heading("Cloud or ZBook?", "ZBook?")}
@@ -141,6 +143,7 @@ select,input[type=search],input[type=number]{font:inherit;font-weight:400;min-he
 .bcards ol,.bars{list-style:none;padding:0;margin:0;display:grid;gap:5px}.bcards li,.bars li{position:relative;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:34px;padding:2px 9px;isolation:isolate}.bcards li>i,.bars li>i{position:absolute;inset:0 auto 0 0;z-index:-1;border-radius:9px 7px 11px 6px;background:var(--lav)}.bcards li>b,.bars b{white-space:nowrap}
 #bill .two{align-items:start}.bars li>i{background:var(--sheet)}.bars .home{outline:2.5px solid var(--line);border-radius:9px 7px 11px 6px}.bars .home>i{background:var(--mint)}
 .conf{padding:0 7px;border-radius:8px 6px 9px 7px;background:var(--gold);color:var(--ink);font-weight:700}summary{cursor:pointer;font-weight:700;min-height:32px}details[open] summary{margin-bottom:6px}
+.changes{padding:8px 14px;background:var(--sheet);border:2px solid var(--line);border-radius:18px 13px 20px 12px/13px 20px 12px 18px}.srcd{display:grid;gap:4px}.moved{align-self:flex-start;margin:0}
 .labels{display:grid;gap:8px}.labels dt{font-size:1.5rem;margin:0}.found{padding-left:1.1em;display:grid;gap:6px}
 #local td,#local th{padding:6px 6px}.no{font-weight:700;color:var(--ink);background:var(--gold);border-radius:7px;padding:0 6px}.warn{background:var(--gold)}.ages th[scope=row]{font-weight:700}
 @media(max-width:1150px){.bcards{grid-template-columns:repeat(2,minmax(0,1fr))}.nums-in{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -163,4 +166,7 @@ pk.write("../index.html", html, arts, "This page is a tool, so the poster target
 for n, v, key in D.boards[0]["cards"][0]["rows"]:  # the newest index scores against the model list
     if key not in M or M[key]["s"] != round(v):
         print("CHECK: the Intelligence Index ranking has", n, v, "but the model list has", M[key]["s"] if key in M else "no such model")
+listed = [r for c in cards if c["t"] not in ("Market share by lab", "Top apps") for r in c["rows"]]  # those two rank companies and apps
+missing = Counter(D.base(n) for n, _, key in listed if not key)
+print("NOT LISTED: top-five models the guide does not have, and in how many rankings. Look for another spelling (ALIAS in data.py) first:", ", ".join(f"{n} {k}" for n, k in missing.most_common()))
 print("version", VERSION, "| rankings read", D.READ, "|", len(cards), "rankings,", skill, "skill,", low, "under 80% | podium", D.top[:3])

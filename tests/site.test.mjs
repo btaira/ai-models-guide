@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { isDeepStrictEqual } from 'node:util';
 
 import * as guide from '../app.mjs';
 
@@ -35,6 +36,71 @@ test('link audit includes generated model links and detects missing page anchors
   ]);
   assert.deepEqual(audit.findMissingAnchors(html), []);
   assert.deepEqual(audit.findMissingAnchors('<a href="#missing">Missing</a>'), ['#missing']);
+});
+
+test('link audit covers the page a reader opens and the page each figure is read from', async () => {
+  const { collectRankingLinks } = await import('../scripts/check-links.mjs');
+  const fixture = [
+    { url: 'https://a.example', cards: [{}, { url: 'https://a.example/card' }, { url: 'https://a.example/card', data: 'https://a.example/data.csv' }] },
+    { url: 'https://b.example', cards: [{ data: 'https://b.example/list' }, {}] }
+  ];
+  assert.deepEqual(collectRankingLinks(fixture), {
+    reader: ['https://a.example', 'https://b.example', 'https://a.example/card'],
+    data: ['https://a.example', 'https://a.example/card', 'https://a.example/data.csv', 'https://b.example/list', 'https://b.example']
+  });
+
+  const { sources } = JSON.parse(await readFile(new URL('../src/boards.json', import.meta.url), 'utf8'));
+  const { data } = collectRankingLinks(sources);
+  assert.ok(data.includes('https://epoch.ai/data/eci_scores.csv'), 'Epoch CSV');
+  assert.ok(data.includes('https://arena.ai/leaderboard/text/coding?rankBy=models'), 'Arena override');
+  for (const s of sources) for (const c of s.cards) assert.ok(data.includes(c.data || c.url || s.url), c.t);
+});
+
+test('a refresh moves a change date only when the order of names changes', async () => {
+  const { checkRefresh } = await import('../scripts/check-refresh.mjs');
+  const card = (rows, upd, more) => ({ t: 'Board', rows, upd, ...more });
+  const file = (read, ...cards) => ({ read, sources: [{ name: 'Lab', cards }] });
+  const rows = [['A', 3], ['B', 2], ['C', 1]];
+  const before = file('Dec 27, 2026', card(rows, '≤ Nov 30, 2026'));
+  const run = (newRows, upd, more) => checkRefresh(before, file('Jan 3, 2027', card(newRows, upd, more)));
+  const entrant = [['A', 3], ['D', 2.5], ['B', 2]], move = [['B', 4], ['A', 3], ['C', 1]], values = [['A', 9], ['B', 2], ['C', 1]];
+
+  for (const [name, changed] of [['new entrant', entrant], ['move', move]]) {
+    assert.deepEqual(run(changed, 'Jan 3, 2027').problems, [], name);
+    assert.match(run(changed, '≤ Nov 30, 2026').problems[0], /Board.*should be Jan 3, 2027/, name + ' left the old date');
+  }
+  assert.deepEqual(run(values, '≤ Nov 30, 2026').problems, [], 'value-only change');
+  assert.match(run(values, 'Jan 3, 2027').problems[0], /Board.*should be ≤ Nov 30, 2026/, 'value-only change moved the date');
+  assert.deepEqual(run(rows, '≤ Nov 30, 2026', { note: 'Carried from last week.', conf: '~60%' }).problems, [], 'carried rows');
+  assert.match(run(rows, 'Nov 30, 2026').problems[0], /should be ≤ Nov 30, 2026/, 'a historical date keeps its wording');
+  assert.deepEqual(checkRefresh(before, { ...before, read: 'Jan 3, 2027' }), { problems: [], changes: [] }, 'zero changes');
+  assert.match(checkRefresh(before, file('Jan 3, 2027', ...before.sources[0].cards, card(rows, 'Jan 3, 2027', { t: 'New' }))).problems[0], /cards/, 'an added card');
+
+  assert.deepEqual(run(move, 'Jan 3, 2027').changes, ['Lab, Board: new #1 B (was A)\n  was A 3, B 2, C 1\n  now B 4, A 3, C 1']);
+  assert.deepEqual(run(entrant, 'Jan 3, 2027').changes, ['Lab, Board: in D; out C\n  was A 3, B 2, C 1\n  now A 3, D 2.5, B 2']);
+  assert.deepEqual(run(values, '≤ Nov 30, 2026').changes, ['Lab, Board: values only\n  was A 3, B 2, C 1\n  now A 9, B 2, C 1']);
+});
+
+test('a weekly refresh may only touch the rankings, the version line and the built page', async () => {
+  const { checkScope } = await import('../scripts/check-refresh.mjs');
+  const script = 'VERSION = "v2.9"\nbody\n', titles = ['v2.9: refresh', 'v2.10 notes', 'v2.8: fix'];
+  const files = ['index.html', 'src/boards.json', 'src/build.py'];
+  assert.deepEqual(checkScope({ files, before: script, after: 'VERSION = "v2.10"\nbody\n', titles: ['v2.9: refresh'] }), []);
+  assert.match(checkScope({ files, before: script, after: 'VERSION = "v2.10"\nbody\n', titles })[0], /already used/);
+  assert.match(checkScope({ files, before: script, after: 'VERSION = "v3.0"\nbody\n', titles: [] })[0], /v2\.10/);
+  assert.match(checkScope({ files, before: script, after: 'VERSION = "v2.10"\nother\n', titles: [] })[0], /more than the version line/);
+  assert.match(checkScope({ files: [...files, 'src/data.py'], before: script, after: 'VERSION = "v2.10"\nbody\n', titles: [] })[0], /src\/data\.py/);
+});
+
+test('copies count as synchronized only when the build, the live page and the artifact are the same file', async () => {
+  const { compareCopies } = await import('../scripts/check-copies.mjs');
+  const [a, b] = ['a'.repeat(64), 'b'.repeat(64)];
+  assert.equal(compareCopies({ build: a, live: a, artifact: a }).status, 'SYNCHRONIZED');
+  assert.equal(compareCopies({ build: a, live: b, artifact: a }).status, 'MISMATCH');
+  assert.equal(compareCopies({ build: a, live: a, artifact: b }).status, 'MISMATCH');
+  assert.equal(compareCopies({ build: a, live: a }).status, 'UNVERIFIED');
+  assert.equal(compareCopies({ build: a, artifact: a }).status, 'UNVERIFIED');
+  assert.equal(compareCopies({ build: a, live: b }).status, 'MISMATCH', 'a known difference outranks a missing reading');
 });
 
 test('advisor exposes every requirement as a visible button', () => {
@@ -142,13 +208,46 @@ test('v1.3 page: header has the all-sites link, repository link and three-way th
 // Current page. Its data is the one JSON line that starts with const DATA=.
 const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const data = JSON.parse(page.match(/^const DATA=(\{.*\});$/m)[1]);
+const source = JSON.parse(await readFile(new URL('../src/boards.json', import.meta.url), 'utf8'));
+const buildVersion = (await readFile(new URL('../src/build.py', import.meta.url), 'utf8')).match(/^VERSION = "(v\d+\.\d+)"$/m)[1];
+
+// Every difference between boards.json and the copy of it inside the built page. Empty means the page is fresh.
+function staleRankings(file, built) {
+  const found = [];
+  const same = (where, want, got) => {
+    if (!isDeepStrictEqual(got, want)) found.push(`${where}: boards.json has ${JSON.stringify(want)}, the page has ${JSON.stringify(got)}`);
+  };
+  same('read date', file.read, built.read);
+  const names = file.sources.map((s) => s.name.replace(' (SEAL)', '')); // the page shortens this one name
+  same('sources in order', names, built.boards.map((b) => b.n));
+  for (const [i, s] of file.sources.entries()) {
+    const b = built.boards.find((x) => x.n === names[i]);
+    if (!b) continue;
+    same(`${s.name}, link`, s.url, b.url);
+    same(`${s.name}, tag`, s.tag, b.tag);
+    same(`${s.name}, text`, s.desc, [b.d, b.more].filter(Boolean).join(' '));
+    same(`${s.name}, cards in order`, s.cards.map((c) => c.t), b.cards.map((c) => c.t));
+    for (const c of s.cards) {
+      const p = b.cards.find((x) => x.t === c.t);
+      if (!p) continue;
+      const want = {
+        rows: c.rows, conf: c.conf, date: c.date, note: c.note, max: c.max, inv: Boolean(c.inv), url: c.url ?? s.url,
+        skill: c.tally !== false, upd: c.upd, m: c.metric, pre: c.pre ?? '', unit: c.unit ?? ''
+      };
+      const got = { ...p, rows: p.rows.map((r) => r.slice(0, 2)), inv: Boolean(p.inv) };
+      for (const key of Object.keys(want)) same(`${s.name}, ${c.t}, ${key}`, want[key], got[key]);
+    }
+  }
+  return found;
+}
 
 test('version row is in the page and agrees with the data and the footer', () => {
   const row = page.match(/<div class="verbar"[^>]*>(.*?)<\/div>/)[1];
   const version = row.match(/<span class="vb-ver">(v\d+\.\d+)<\/span>/)[1];
   const unconfirmed = data.models.filter((m) => m.q).length;
   assert.ok(row.includes(`${unconfirmed} of ${data.models.length} training-data ratings are unconfirmed`));
-  assert.ok(page.includes(`<span id="ver">${version}</span>`), 'footer version differs');
+  assert.equal(version, buildVersion, 'the header is not the version in src/build.py: rebuild');
+  assert.ok(page.includes(`<span id="ver">${buildVersion}</span>`), 'footer version differs');
   assert.ok(page.includes(`for ${data.models.length} AI models`), 'model count in the intro is out of date');
   assert.doesNotMatch(page, /<script[^>]*\bsrc=/, 'a separate script file could be served stale');
 });
@@ -193,8 +292,43 @@ test('no link points at a retired site', () => {
   assert.doesNotMatch(page, /href="[^"]*ai-cost-index/);
 });
 
-test('the rankings date on the page is the date in boards.json', async () => {
-  const { read } = JSON.parse(await readFile(new URL('../src/boards.json', import.meta.url), 'utf8'));
-  assert.equal(data.read, read);
-  assert.ok(page.includes('Read ${DATA.read}. Includes cost'));
+test('the page holds exactly the rankings in boards.json', () => {
+  assert.deepEqual(staleRankings(source, data), [], 'the page is stale: rebuild it');
+});
+
+test('an edit to boards.json without a rebuild is caught', () => {
+  // [what the message must name, the edit]
+  const edits = [
+    ['Intelligence Index, rows', (s) => { s[0].cards[0].rows[0][1] += 1; }],
+    ['Intelligence Index, rows', (s) => { s[0].cards[0].rows.reverse(); }],
+    ['Intelligence Index, rows', (s) => { s[0].cards[0].rows[4][0] = 'New Model'; }],
+    ['Intelligence Index, rows', (s) => { s[0].cards[0].rows.pop(); }],
+    ['Scale Labs (SEAL), cards in order', (s) => { s[2].cards.pop(); }],
+    ['Scale Labs (SEAL), cards in order', (s) => { s[2].cards.push({ ...s[2].cards[0], t: 'New board' }); }],
+    ['Scale Labs (SEAL), cards in order', (s) => { s[2].cards.reverse(); }],
+    ['sources in order', (s) => { s.reverse(); }],
+    ['Text (overall), conf', (s) => { s[6].cards[0].conf = '~1%'; }],
+    ['Text (overall), date', (s) => { s[6].cards[0].date = 'Undated'; }],
+    ['Text (overall), note', (s) => { s[6].cards[0].note += ' Carried.'; }],
+    ['Text (overall), max', (s) => { s[6].cards[0].max += 1; }],
+    ['Cheapest frontier model, inv', (s) => { s[0].cards[1].inv = 0; }],
+    ['(HSS), url', (s) => { s[2].cards[0].url += '?new'; }],
+    ['Intelligence Index, skill', (s) => { s[0].cards[0].tally = false; }],
+    ['Intelligence Index, upd', (s) => { s[0].cards[0].upd = 'Jan 1, 2000'; }],
+    ['ARC Prize, text', (s) => { s[3].desc += ' New prize announced.'; }]
+  ];
+  for (const [named, edit] of edits) {
+    const copy = structuredClone(source);
+    edit(copy.sources);
+    assert.ok(staleRankings(copy, data).some((line) => line.includes(named)), `${named} changed and nothing noticed`);
+  }
+  assert.ok(staleRankings({ ...source, read: 'Jan 1, 2000' }, data).some((line) => line.startsWith('read date')));
+});
+
+test('the podium drawing, its description and the page agree on the number of skill boards', () => {
+  const skill = source.sources.flatMap((s) => s.cards).filter((c) => c.tally !== false).length;
+  const fair = page.match(/<svg id="fair".*?<\/svg>/s)[0];
+  assert.ok(fair.includes(`>first places on ${skill} skill boards</text>`), 'caption');
+  assert.ok(fair.includes(`how many of ${skill} skill boards`), 'description for screen readers');
+  assert.ok(page.includes(`${skill} of them test skill`), 'page text');
 });

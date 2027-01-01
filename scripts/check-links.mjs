@@ -22,6 +22,15 @@ export function collectLinks(html, modelEntries = []) {
   return links;
 }
 
+// For each ranking, the page a reader can open and the page its figures are read from. They differ for some cards.
+export function collectRankingLinks(sources) {
+  const cards = sources.flatMap((source) => source.cards.map((card) => ({ page: card.url || source.url, data: card.data })));
+  return {
+    reader: [...new Set([...sources.map((source) => source.url), ...cards.map((card) => card.page)])],
+    data: [...new Set(cards.map((card) => card.data || card.page))]
+  };
+}
+
 export function findMissingAnchors(html) {
   const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/gi)].map((match) => match[1]));
   return collectLinks(html)
@@ -63,13 +72,16 @@ async function run() {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const older = await readFile(new URL('../v1.3.html', import.meta.url), 'utf8');
   const data = JSON.parse(html.match(/^const DATA=(\{.*\});$/m)[1]);
+  const { sources } = JSON.parse(await readFile(new URL('../src/boards.json', import.meta.url), 'utf8'));
+  const rankings = collectRankingLinks(sources);
   const evidence = data.models.flatMap((model) => (model.ev?.links ?? []).map(([url]) => url));
   const links = [...new Set([
-    ...collectLinks(html), ...evidence, ...data.boards.map((board) => board.url),
+    ...collectLinks(html), ...evidence, ...rankings.reader, ...rankings.data,
     ...collectLinks(older, [...models, ...foundationalModels])
   ])];
   const missingAnchors = [...findMissingAnchors(html), ...findMissingAnchors(older)];
   const externalLinks = links.filter((link) => /^https?:\/\//i.test(link));
+  console.log(`${rankings.reader.length} ranking pages and ${rankings.data.length} ranking data addresses are in this check.`);
   const results = await Promise.all(externalLinks.map(checkUrl));
 
   for (const result of results) {

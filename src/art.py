@@ -82,9 +82,18 @@ def garden(rows):
     return s
 
 
+def lines(name):
+    """a name too wide for its pumpkin, split at the space that keeps both lines short"""
+    w = name.split()
+    cuts = [(" ".join(w[:k]), " ".join(w[k:])) for k in range(1, len(w))]
+    return min(cuts, key=lambda c: max(map(len, c))) if len(name) > 10 and cuts else (name,)
+
+
 def fair(rows, skill):
     """rows: (name, first places). Pumpkin area is the count."""
-    s = Art("fair", 360, 262, f"County fair table. Pumpkins sized by how many of {skill} skill boards each model leads: " + ", ".join(f"{a} {b}" for a, b in rows) + ".", 9, 2.4, 19)
+    names = [lines(name) for name, _ in rows]
+    low = 20 * (max(map(len, names)) - 1)  # a second line of names moves the caption down
+    s = Art("fair", 360, 262 + low, f"County fair table. Pumpkins sized by how many of {skill} skill boards each model leads: " + ", ".join(f"{a} {b}" for a, b in rows) + ".", 9, 2.4, 19)
     s.wash([(6, 20), (120, 8), (250, 18), (354, 10), (354, 150), (180, 166), (6, 152)], "sky", .42, .1, loose=1.3, spl=4)
     line = [(4, 18), (90, 40), (180, 46), (270, 40), (356, 18)]
     s.ink(line, 1.3)
@@ -121,9 +130,10 @@ def fair(rows, skill):
     s.pen = None
     for x in (16, 345):
         post(s, x, 207, 234, 10)
-    for x, (name, n) in zip(xs, rows):
-        s.text(x, 230, name, cls="b")
-    s.text(184, 254, "first places on 28 skill boards")
+    for x, name in zip(xs, names):
+        for k, part in enumerate(name):
+            s.text(x, 230 + 20 * k, part, cls="b")
+    s.text(184, 254 + low, f"first places on {skill} skill boards")
     snail(s, 34, 186, .72)
     return s
 

@@ -15,6 +15,8 @@ It merges three sites: this repo's AI Model Evidence Guide, AI Cost Index (retir
 | `src/build.py`, `src/app.js`, `src/art.py` | Page text and layout, controls, drawings |
 | `src/boards.json` | The leaderboard rankings and the date they were read. A scheduled task updates this file every Sunday |
 | `src/guide.json` | Training-data evidence and history from the December 25 edition |
+| `tests/` | `site.test.mjs` checks the data, `controls.py` clicks the page, `fixtures.py` rehearses ranking changes |
+| `scripts/` | `check-refresh.mjs` checks the weekly rules, `check-links.mjs` the links, `check-copies.mjs` the published copies |
 | `v1.3.html`, `app.mjs` | The December 25 edition, kept for its infographic, lineage and research methods |
 
 ## Versions
@@ -28,18 +30,35 @@ The [commit history](https://github.com/btaira/ai-models-guide/commits/main/) is
 
 ## Build and test
 
-The build needs Python with the painter and page shell from the `brent-infographic-style` skill (v11), which are not in this repo.
+The build needs Python with the painter and page shell from the `brent-infographic-style` skill (v11), which are not in this repo. v2.5 was built with Python 3.13, numpy 2.5.3, opencv-python-headless 5.0.0, Pillow 13.0.0 and these two files:
+
+| Helper | SHA-256 |
+|---|---|
+| `page_kit.py` (also needs the skill's `assets/fonts`) | `301294fa4fdc0a71b893ca9c7e8338b908a7392a77788d1af83d5492eac76550` |
+| `watercolor.py` | `a43c8ceba22fff930e010243e602a87c32d4c3ab6eebd83d89396be0f611492c` |
+
+**Before editing,** build the untouched source. `git diff` should show nothing. If it shows a change, a helper or library is different from last time, so look at the page before publishing it.
 
 ```
 cd src
 PYTHONPATH=PATH_TO_SKILL/scripts python3 build.py
 cd ..
-node --test tests/site.test.mjs
-python3 tests/controls.py
-node scripts/check-links.mjs
+git diff --stat
 ```
 
-`controls.py` clicks every control and needs Playwright and Chrome. `build.py` stops if a count written in the page text no longer matches the data. Some publishers block automated link checks, so open a reported failure in a browser before replacing the link.
+**After editing,** build again the same way, then run:
+
+```
+node --test tests/site.test.mjs
+python3 tests/controls.py
+node scripts/check-refresh.mjs      # weekly rankings refresh only, before the commit
+node scripts/check-links.mjs        # needs the web
+PYTHONPATH=PATH_TO_SKILL/scripts python3 tests/fixtures.py      # after changing the build, tests or drawings
+```
+
+**After publishing,** `node scripts/check-copies.mjs ARTIFACT_SHA256` compares the build, the live page and the Claude artifact. Call the copies synchronized only when it says so.
+
+`controls.py` clicks every control and needs Playwright, with Chrome or Playwright's own Chromium. `site.test.mjs` fails if `index.html` was not rebuilt after an edit. `build.py` stops if a count written in the page text no longer matches the data. Some publishers block automated link checks, so open a reported failure in a browser before replacing the link.
 
 ## Known gaps
 
