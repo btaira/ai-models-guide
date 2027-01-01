@@ -10,7 +10,7 @@
    "desc": "An independent lab runs hard evals itself (Terminal-Bench, HLE-Diamond, FrontierPhysics, FrontierCode, GDP.pdf and more) and combines them into one Intelligence Index, now v5.1. It also measures what each model costs and how long it takes per task. Cost, speed and latency cards rank the 10 highest-scoring models only, so cheap but weak models don’t crowd them out.",
    "cards": [
     {
-     "upd": "Dec 27, 2026",
+     "upd": "Dec 31, 2026",
      "t": "Intelligence Index",
      "metric": "Score (0–100)",
      "desc": "One combined score across the lab’s own eval suite.",
@@ -28,16 +28,16 @@
        61
       ],
       [
-       "Gemini 4 Neon (Xhigh)",
-       59
+       "Grok 5 (High)",
+       60
       ],
       [
-       "Claude Sonnet 5.6 (Max)",
+       "Gemini 4 Neon (Xhigh)",
        59
       ]
      ],
      "max": 100,
-     "note": "Same top 5: Claude Opus 5.6 leads at 65, 3 ahead of Fable 5.2, and Sonnet 5.6 still ties Gemini 4 Neon at 59. Gemini 4 Carbon and Helium tie at 55 for #6. The page labels the three Claude settings “Max, Default Fallback”.",
+     "note": "Grok 5 (High) enters at #4 with 60, 1 behind GPT-6.3 Astra. Claude Opus 5.6 still leads at 65, 3 ahead of Fable 5.2. Sonnet 5.6 ties Gemini 4 Neon at 59 (page order shown), so it is just outside. The page labels the three Claude settings “Max, Default Fallback”.",
      "date": "Dec 31, 2026",
      "conf": "~95%"
     },
@@ -48,12 +48,12 @@
      "desc": "What it costs to run the full eval suite, per task, among the top 10 by Intelligence Index.",
      "rows": [
       [
-       "GPT-6.1 Terra (Max)",
-       1.08
-      ],
-      [
        "GPT-6.2 Sol (Max)",
        1.14
+      ],
+      [
+       "Grok 5 (High)",
+       2.98
       ],
       [
        "Gemini 4 Hydrogen (Xhigh)",
@@ -68,10 +68,10 @@
        7.96
       ]
      ],
-     "max": 1.08,
+     "max": 1.14,
      "inv": 1,
      "pre": "$",
-     "note": "Claude Sonnet 5.6 ($7.96) enters at #5: Gemini 4 Neon now costs $10.79 (was $7.54) and drops out. Opus 5.6 costs $11.54, and Fable 5.2 is still the priciest of the top 10 at $32.67.",
+     "note": "New #1: GPT-6.2 Sol at $1.14. GPT-6.1 Terra ($1.08) is now #11 by Intelligence Index, so it no longer counts here. Grok 5 enters at #2 ($2.98), about a quarter of what Opus 5.6 costs ($11.54). Fable 5.2 is still the priciest of the top 10 at $32.67.",
      "date": "Dec 31, 2026",
      "conf": "~95%",
      "tally": false
@@ -83,30 +83,30 @@
      "desc": "Average wall-clock time to finish a task, among the top 10 by Intelligence Index.",
      "rows": [
       [
+       "Grok 5 (High)",
+       4.6
+      ],
+      [
        "GPT-6.2 Sol (Max)",
-       9.4
+       9.5
       ],
       [
        "Gemini 4 Helium (Xhigh)",
-       12.6
-      ],
-      [
-       "GPT-6.1 Terra (Max)",
-       15.2
+       12.4
       ],
       [
        "Gemini 4 Hydrogen (Xhigh)",
-       15.3
+       14.8
       ],
       [
        "GPT-6.3 Astra (Max)",
-       17.7
+       19.3
       ]
      ],
-     "max": 9.4,
+     "max": 4.6,
      "inv": 1,
      "unit": " min",
-     "note": "GPT-6.2 Sol gets faster, 9.4 min a task (was 11.5). GPT-6.1 Terra (15.2) edges Gemini 4 Hydrogen (15.3) for #3. Fable 5.2 is still the slowest of the top 10 at 52.1 min.",
+     "note": "New #1: Grok 5 takes 4.6 min a task, about half of GPT-6.2 Sol’s 9.5. GPT-6.1 Terra leaves the top 10 by Intelligence Index, so it drops out. Fable 5.2 is still the slowest of the top 10 at 51.8 min.",
      "date": "Dec 31, 2026",
      "conf": "~95%",
      "tally": false
@@ -118,30 +118,30 @@
      "desc": "How long before the answer starts appearing, among the top 10 by Intelligence Index. Reasoning time counts.",
      "rows": [
       [
-       "Gemini 4 Helium (Xhigh)",
-       32.55
+       "Grok 5 (High)",
+       20.14
       ],
       [
-       "Gemini 4 Neon (Xhigh)",
-       55.31
+       "Gemini 4 Helium (Xhigh)",
+       28.75
       ],
       [
        "Gemini 4 Hydrogen (Xhigh)",
-       56.52
+       47.78
+      ],
+      [
+       "Gemini 4 Neon (Xhigh)",
+       53.89
       ],
       [
        "Gemini 4 Carbon (High)",
-       68.79
-      ],
-      [
-       "GPT-6.2 Sol (Max)",
-       83.81
+       68.53
       ]
      ],
-     "max": 32.55,
+     "max": 20.14,
      "inv": 1,
      "unit": " s",
-     "note": "Gemini 4 Helium still answers first, now at 32.55 s. Neon (55.31 s) passes Hydrogen (56.52 s) for #2. Opus 5.6 takes 167 s; Fable 5.2 is the slowest of the top 10 at 269 s.",
+     "note": "New #1: Grok 5 starts answering after 20.14 s, 8.6 s before Gemini 4 Helium. GPT-6.2 Sol (74.78 s) drops out. Opus 5.6 takes 141 s; Fable 5.2 is the slowest of the top 10 at 260 s.",
      "date": "Dec 31, 2026",
      "conf": "~95%",
      "tally": false
@@ -175,7 +175,7 @@
      ],
      "max": 10,
      "unit": "M",
-     "note": "Unchanged: Llama 4 Scout leads at 10M and SubQ Savant 1.5 is #2 with 4M. Dozens tie at 1M, including every top-10 model; three are shown (a tie, not a ranking). Qwen4 Max is just under, at 984K.",
+     "note": "Unchanged: Llama 4 Scout leads at 10M and SubQ Savant 1.5 is #2 with 4M. Dozens tie at 1M, including nine of the top 10 models; three are shown (a tie, not a ranking). Grok 5, the tenth, takes 500K.",
      "date": "Dec 31, 2026",
      "conf": "~80%",
      "tally": false
@@ -683,9 +683,9 @@
       ]
      ],
      "max": 100,
-     "note": "Unchanged: a current copy of the board page (dated Sep 22, 2026) matches these rows, and Claude Sonnet 5 (Claude Code) is #6 at 88.2. The page still doesn’t label Full vs HARD, and the overview no longer features this board.",
+     "note": "Unchanged: a current copy of the board page (dated Sep 22, 2026) matches these rows, with Claude Sonnet 5 and Kimi K3 tied at 88.2 for #6. The page doesn’t label its table, but the top 3 match the HARD list on an October copy of the Scale overview, which no longer features this board.",
      "date": "Checked Dec 31, 2026",
-     "conf": "~75%"
+     "conf": "~80%"
     },
     {
      "upd": "≤ Nov 30, 2026",
@@ -815,9 +815,9 @@
       ]
      ],
      "max": 100,
-     "note": "Unchanged at the top: Claude Opus 5.6 leads at 52.92, 11.7 ahead of Fable 5.2, per the Scale overview. The board page returned only an October copy, so #4–5 are carried from Dec 27.",
+     "note": "Unchanged, and the full top 5 is now read from a current board page: Claude Opus 5.6 leads at 52.92, 11.7 ahead of Fable 5.2. Gemini 4 Carbon is #6 at 20.00.",
      "date": "Checked Dec 31, 2026",
-     "conf": "~85%"
+     "conf": "~95%"
     },
     {
      "upd": "≤ Nov 30, 2026",
@@ -1088,7 +1088,7 @@
      ],
      "max": 100,
      "unit": "%",
-     "note": "Carried: the benchmarks hub (re-read Dec 31) still shows no Erdős results. Only 2 models have solved any. GPT-6.1 Sol: 3 of 68 (hub, Nov 29). GPT-6 Astra: 2 of 68 (Sep 1 launch post). Fable 5.1, Fable 5 and GPT-5.6 Sol scored 0.",
+     "note": "Carried: the benchmarks hub (re-read Dec 31) still shows no Erdős results. Only 2 models have solved any. GPT-6.1 Sol: 3 of 68 (hub, Nov 29). GPT-6 Astra: 2 of 68 (Sep 1 launch post, re-read Dec 31). Fable 5.1, Fable 5, GPT-5.6 Sol and GPT-5.5 scored 0.",
      "date": "Hub Nov 29 · post Sep 1",
      "conf": "~70%"
     }
@@ -1611,7 +1611,7 @@
    "c": "--grape",
    "url": "https://arena.ai/leaderboard/text",
    "tag": "Human votes",
-   "desc": "People chat with two anonymous models side by side and vote for the better answer, which feeds a Bradley-Terry (Elo-style) rating. It measures preference, not correctness. Pages show model names and dates: Dec 28 for Text, Coding and Creative writing, Dec 29 for WebDev. The older page addresses returned cached November copies, so Arena’s current addresses were read instead; Vision still returned only an old copy, so it is carried from Dec 27. Margins (CIs) aren’t shown. Arena cards don’t count toward the podium.",
+   "desc": "People chat with two anonymous models side by side and vote for the better answer, which feeds a Bradley-Terry (Elo-style) rating. It measures preference, not correctness. Pages show model names and dates: Dec 28 for Text, Coding, Creative writing and Vision, Dec 29 for WebDev. Margins (CIs) aren’t shown. Arena cards don’t count toward the podium.",
    "cards": [
     {
      "upd": "Dec 20, 2026",
@@ -1641,7 +1641,7 @@
       ]
      ],
      "max": 1551,
-     "note": "Same order; GPT-6.3 Astra leads by 20. Claude Fable 5 and Fable 5.2 tie at 1,504 for #6. The new Claude 5.6 models still aren’t rated here.",
+     "note": "Same order; GPT-6.3 Astra leads by 20. Claude Fable 5 and Fable 5.2 tie at 1,504 for #6. No Claude 5.6 model is in the top 10.",
      "date": "Page dated Dec 28, 2026",
      "conf": "~85%",
      "tally": false,
@@ -1726,7 +1726,7 @@
      "rows": [
       [
        "GPT-6.3 Astra (Max)",
-       1364
+       1361
       ],
       [
        "Claude Fable 5 (High)",
@@ -1734,21 +1734,21 @@
       ],
       [
        "Muse Wonder (Max)",
-       1308
+       1307
       ],
       [
        "Claude Fable 5.2 (Max)",
-       1299
+       1303
       ],
       [
        "Claude Opus 4.6 (High)",
        1298
       ]
      ],
-     "max": 1364,
-     "note": "Carried from Dec 27: the page returned only an older Nov 25 copy with a different list, so it wasn’t used.",
-     "date": "Carried · page dated Dec 23, 2026",
-     "conf": "~60%",
+     "max": 1361,
+     "note": "Read fresh again. Same order: GPT-6.3 Astra leads by 52, and Fable 5.2 gains 4 points to 1,303. Claude Opus 4.6 and 4.7 (both High) tie at 1,298 for #5 (page order shown).",
+     "date": "Page dated Dec 28, 2026",
+     "conf": "~85%",
      "tally": false
     },
     {
@@ -1803,29 +1803,29 @@
      "rows": [
       [
        "DeepSeek V4.1 Flash 1214",
-       125
+       128
       ],
       [
        "DeepSeek V4.1 Flash 1017",
-       26.7
+       26.2
       ],
       [
        "Hy4.1 flash (Tencent)",
-       24.9
+       25.7
       ],
       [
        "DeepSeek V4.1 Flash",
-       9.26
+       8.92
       ],
       [
        "GPT-6 Luna",
-       7.06
+       6.99
       ]
      ],
-     "max": 125,
+     "max": 128,
      "unit": "T",
-     "note": "Tencent’s Hy4.1 flash more than doubles to 24.9T and climbs to #3, just behind DeepSeek’s 1017 release (−28%). DeepSeek’s 1214 release leads at 125T.",
-     "date": "7 days, copy of Dec 31, 2026",
+     "note": "DeepSeek’s 1214 release leads at 128T (+16%). Tencent’s Hy4.1 flash (25.7T) is now within 0.5T of DeepSeek’s 1017 release, which is down 22%. GLM 5.3 Flash (6.71T) is #6.",
+     "date": "7 days to Dec 31, 2026",
      "conf": "~90%",
      "tally": false
     },
@@ -1837,29 +1837,29 @@
      "rows": [
       [
        "DeepSeek V4.1 Flash 1214",
-       18.3
+       17.6
       ],
       [
        "DeepSeek V4.1 Flash 1017",
-       4.11
+       3.69
       ],
       [
        "Hy4.1 flash (Tencent)",
-       2.76
+       2.65
       ],
       [
        "DeepSeek V4.1 Flash",
-       1.3
+       1.18
       ],
       [
        "GLM 5.3 Flash",
-       1.18
+       1.14
       ]
      ],
-     "max": 18.3,
+     "max": 17.6,
      "unit": "T",
-     "note": "DeepSeek’s 1017 release retakes #2 from Hy4.1 flash. GLM 5.3 Flash enters at #5 (+13%) and GPT-6 Luna drops out.",
-     "date": "Last 24h, copy of Dec 31, 2026",
+     "note": "The top 4 are all down 14–20% on the day before. GLM 5.3 Flash (+10%) holds #5, ahead of GPT-6 Luna (0.92T).",
+     "date": "Last 24h, read Dec 31, 2026",
      "conf": "~90%",
      "tally": false
     },
@@ -1871,29 +1871,29 @@
      "rows": [
       [
        "DeepSeek V4.1 Flash 1214",
-       285
+       302
       ],
       [
        "DeepSeek V4.1 Flash 1017",
-       244
+       231
       ],
       [
        "DeepSeek V4.1 Flash",
-       49.6
+       48.7
       ],
       [
        "GLM 5.3 Flash",
-       43.9
+       43.4
       ],
       [
        "Claude Opus 5.5",
-       35.5
+       34.6
       ]
      ],
-     "max": 285,
+     "max": 302,
      "unit": "T",
-     "note": "New #1: DeepSeek’s 1214 release (285T) passes the 1017 release (244T, −20%). Claude Opus 5.5 holds #5 (+22%).",
-     "date": "30 days, copy of Dec 31, 2026",
+     "note": "DeepSeek’s 1214 release (302T) pulls further ahead of the 1017 release (231T, −27%), which it passed this week. Claude Opus 5.5 holds #5 (+16%), 0.9T ahead of GPT-6 Luna.",
+     "date": "30 days to Dec 31, 2026",
      "conf": "~90%",
      "tally": false
     },
@@ -1904,30 +1904,30 @@
      "desc": "Biggest week-on-week risers with at least 1M tokens.",
      "rows": [
       [
-       "Hy4.1 flash (Tencent)",
-       24900
-      ],
-      [
        "Kimi K3.2 Flash",
-       2660
+       3150
       ],
       [
        "Hy4.1 flash (TEE)",
-       2.46
-      ],
-      [
-       "Gemini 4 Live",
-       0.719
+       2.83
       ],
       [
        "Qwen3 Coder Next (TEE)",
-       0.59
+       0.643
+      ],
+      [
+       "Muse Glimmer 1.5 (TEE)",
+       0.439
+      ],
+      [
+       "DeepSeek V3.2 (TEE)",
+       0.124
       ]
      ],
-     "max": 24900,
+     "max": 3150,
      "unit": "B",
-     "note": "Hy4.1 flash still leads at 24.9T, ahead of Kimi K3.2 Flash (2.66T). Claude Opus 5.6 and Sonnet 5.6 drop out. Below #2 the list falls to billions: a secure-enclave (TEE) build of Hy4.1 flash, Gemini 4 Live and a TEE build of Qwen3 Coder Next.",
-     "date": "7 days, copy of Dec 31, 2026",
+     "note": "New #1: Kimi K3.2 Flash (3.15T). The page no longer lists Hy4.1 flash here, though it is still #3 for the week. The rest are tiny by comparison: secure-enclave (TEE) builds of existing models, all under 3 billion tokens. Page order shown.",
+     "date": "7 days to Dec 31, 2026",
      "conf": "~85%",
      "tally": false
     },
@@ -1935,32 +1935,32 @@
      "upd": "Dec 31, 2026",
      "t": "Coding spend · Implementation",
      "metric": "Share of spend (%)",
-     "desc": "Who gets paid for implementation work, the task with the largest ranked spend shown (16.7% of all spend).",
+     "desc": "Who gets paid for implementation work, the task with the largest ranked spend shown (16.8% of all spend).",
      "rows": [
       [
        "Claude Opus 5.5",
-       15.2
+       14.7
       ],
       [
        "Kimi K3.1 Pro",
-       13.4
+       13.3
       ],
       [
        "Claude Fable 5.2",
-       8.5
-      ],
-      [
-       "Gemini 4 Neon",
-       7
+       8.4
       ],
       [
        "GPT-6.3 Astra",
+       7.6
+      ],
+      [
+       "Gemini 4 Neon",
        6.8
       ]
      ],
      "max": 100,
      "unit": "%",
-     "note": "Claude Opus 5.5 holds #1 but slips again, to 15.2%. Fable 5.2 (+2.4) passes Gemini 4 Neon (−3.9) for #3, and GPT-6.3 Astra climbs to 6.8%.",
+     "note": "GPT-6.3 Astra (7.6%, up from nothing a week earlier) passes Gemini 4 Neon (−4.3) for #4. Claude Opus 5.5 holds #1 but is down 5 points to 14.7%, only 1.4 ahead of Kimi K3.1 Pro (+4.2).",
      "date": "Checked Dec 31, 2026",
      "conf": "~90%",
      "tally": false
@@ -2007,29 +2007,29 @@
      "rows": [
       [
        "Hermes Agent",
-       2.17
-      ],
-      [
-       "Claude Code",
-       1.85
+       2.05
       ],
       [
        "pi",
-       1.78
+       1.75
+      ],
+      [
+       "Claude Code",
+       1.67
       ],
       [
        "Kilo Code",
-       0.766
+       0.764
       ],
       [
        "Codex",
-       0.599
+       0.55
       ]
      ],
-     "max": 2.17,
+     "max": 2.05,
      "unit": "T",
-     "note": "Hermes Agent still leads, at 2.17T. Claude Code (1.85T) passes pi (1.78T) for #2.",
-     "date": "No date shown · copy of Dec 31, 2026",
+     "note": "Hermes Agent still leads, at 2.05T. pi (1.75T) and Claude Code (1.67T) trade places again for #2.",
+     "date": "No date shown · read Dec 31, 2026",
      "conf": "~90%",
      "tally": false
     }
