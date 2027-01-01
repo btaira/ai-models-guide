@@ -156,6 +156,38 @@ with sync_playwright() as p:
         assert g.locator("#moved").is_hidden()
     print("changed order:", g.inner_text("#moved") if moved else "none")
 
+    # The two cost charts: every point drawn, every main one named, no name on top of another or cut off, credit inside
+    AA = json.loads((ROOT / "src/aa.json").read_text(encoding="utf8"))
+    boxes = """i=>[...document.querySelectorAll('#'+i+' text.nm-l')].map(e=>{const b=e.getBBox();return [e.textContent,b.x,b.y+b.height*.22,b.x+b.width,b.y+b.height*.8]})"""
+
+    def chart(i, want, index):
+        names = g.evaluate(boxes, i)
+        assert sorted(n[0] for n in names) == sorted(want), (i, set(want) ^ {n[0] for n in names})
+        w, h = map(float, g.get_attribute(f"#{i}", "viewBox").split()[2:])
+        assert all(a >= 0 and b >= 0 and c <= w and d <= h for _, a, b, c, d in names), (i, "name cut off")
+        hits = [(a[0], b[0]) for k, a in enumerate(names) for b in names[k + 1:] if a[1] < b[3] and b[1] < a[3] and a[2] < b[4] and b[2] < a[4]]
+        assert not hits, (i, g.viewport_size, "names overlap", hits)
+        text = g.text_content(f"#{i}")
+        assert "Source: Artificial Analysis" in text and index in text and AA["read"] in text and "Cost per Task (USD, Log Scale)" in text, text[:300]
+
+    rows = AA["models"]["rows"]
+    plotted = [r for r in rows if r[4] and r[3]]
+    for width in (1280, 390):
+        g.set_viewport_size({"width": width, "height": 844}), g.wait_for_timeout(300)
+        chart("map", [r[0] for r in plotted], "Artificial Analysis Intelligence Index " + AA["models"]["index"])
+        assert g.locator("#map path.dot").count() == len(plotted), "one dot a model"
+        for k, s in enumerate(AA["agents"]["sets"]):
+            g.check(f"#set-{k}", force=True)
+            chart("agents", [r[0] if k < len(AA["agents"]["sets"]) - 1 else f"{r[0]}: {r[4]}" for r in s["rows"]], "Artificial Analysis Coding Agent Index " + AA["agents"]["index"])
+            assert g.locator("#agentlist tbody tr").count() == len(s["rows"])
+        assert g.evaluate("document.documentElement.scrollWidth") <= width, (width, "sideways scroll")
+    g.set_viewport_size({"width": 1280, "height": 900})
+    assert g.locator("#maplist tbody tr").count() == len(rows)
+    for r in rows:
+        if r[4] and not r[3]:
+            assert r[0] in g.text_content("#maplost"), (r[0], "is not plotted and the page does not say so")
+    print(len(plotted), "models and", sum(len(s["rows"]) for s in AA["agents"]["sets"]), "agent runs charted |", g.inner_text("#mapkey"), "|", g.inner_text("#agentkey"))
+
     # Cloud or ZBook
     assert g.input_value("#price") == "4200"
     print("default:", g.inner_text("#verdict"))

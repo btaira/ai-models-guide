@@ -1,5 +1,5 @@
 """Builds ../index.html: page_kit shell + data.py + four painted drawings. See the README for how to run it."""
-VERSION = "v2.6"
+VERSION = "v3.0"
 import datetime as dt
 import json
 import re
@@ -16,7 +16,7 @@ best = [m for m in scored if m["front"]]
 opus, fable, sol = M["Claude Opus 5.6"], M["Claude Fable 5.2"], M["GPT-6.2 Sol"]
 times = fable["c"] / opus["c"]
 point = (opus["c"] - sol["c"]) / (opus["s"] - sol["s"])
-assert (len(D.models), len(scored), len(best)) == (27, 25, 7) and round(times, 1) == 2.8 and round(point * 100) == 95
+assert (len(D.models), len(scored)) == (27, 25) and round(times, 1) == 2.8 and round(point * 100) == 95
 tr = {k: sum(m["tr"] == k for m in D.models) for k in ("Full corpus", "Partly published", "Categories only", "Minimal disclosure", "Not reviewed")}
 cards = [c for x in D.boards for c in x["cards"]]
 skill = sum(c["skill"] for c in cards)
@@ -52,12 +52,37 @@ pick = pk.heading("Pick by What Matters Most", "What Matters Most") + """
 <label class="tick"><input type="checkbox" id="openonly"> Open weights only</label></div>
 <p id="why" class="why" aria-live="polite"></p><ol id="picks" class="picks"></ol><p id="skip" class="small"></p>"""
 
+# models this guide does not list that would be best buys, strongest first
+missed = "".join(f"""<p class="changes"><b>Not in this guide yet:</b> {" and ".join(f'{pk.esc(x["n"])} ({x["s"]} at ${x["c"]:.2f} a task)' for x in D.MISSED[:2])}{" are best buys" if len(D.MISSED) > 1 else " is a best buy"} too.{ref(14)}</p>""" for _ in D.MISSED[:1])
+
 compare = pk.heading(f"Compare All {N}", f"All {N}") + f"""
-<p>Up is better, left is cheaper. The dashed line joins the {len(best)} best buys: no cheaper model scores as high.{ref(1)}</p>
+<p>Up is better, left is cheaper. The dashed line joins the {len(best)} best buys: no cheaper model scores as high.{ref(1)}</p>{missed}
 <figure class="plot"><svg id="plot" role="img" aria-label="Score against cost per task for {NS} models"></svg></figure>
 <div class="opts"><label for="find">Find a model <input id="find" type="search" placeholder="Gemini, Meta, MIT"></label><span id="shown" class="small"></span></div>
 <div class="scroll"><table id="grid"><thead></thead><tbody></tbody></table></div>
 <p class="small">Select a heading to sort. Select a name to see everything on that model. {sum("hf" in m for m in D.models)} models here have a Hugging Face card; the rest are closed or not out yet.{ref(13)}</p>"""
+
+KEY = """<ul class="legend"><li><i class="d on"></i>On the Pareto line: nothing cheaper scores as high</li><li><i class="d"></i>{}</li>{}<li><i class="q"></i>Most attractive quadrant</li></ul>"""
+AAM, AAG = D.aa["models"], D.aa["agents"]
+charted = [r for r in AAM["rows"] if r[4] and r[3]]
+everyone = pk.heading("Every Model, Score Against Cost", "Every Model") + f"""
+<p>All {len(charted)} models that Artificial Analysis has a score and a cost for, each at its highest-scoring setting.{ref(14)} This guide covers {sum(bool(r[5]) for r in charted)} of them; select one of their dots to open its card.</p>
+<p id="mapkey" class="key"></p>
+{KEY.format("Any other model", '<li><i class="d low"></i>The same model at a lower setting, where that reaches the line</li>')}
+<p class="swipe small">Swipe the chart sideways to see the rest.</p>
+<figure class="plot scroll" tabindex="0" aria-label="Chart, scrolls sideways on a small screen"><svg id="map" role="img" aria-label="Artificial Analysis Intelligence Index against cost per task for {len(charted)} models. The list below has every number."></svg></figure>
+<p id="maplost" class="small"></p>
+<details><summary>Every number in this chart</summary><div class="scroll"><table id="maplist" class="nums-t"><thead><tr><th scope="col">Model and setting</th><th scope="col">Maker</th><th scope="col">Intelligence Index</th><th scope="col">Cost per task</th></tr></thead><tbody></tbody></table></div></details>"""
+
+agents = pk.heading("Same Model, Different Coding Agent", "Coding Agent") + f"""
+<p>A coding agent is the program a model works in, such as Codex or Claude Code. Artificial Analysis ran one model through each of them, so any gap here comes from the agent.{ref(14)} The last choice shows each agent with the strongest model tested in it, leaving out set-ups that mix models.</p>
+<fieldset class="chips"><legend>Show</legend><div id="sets"></div></fieldset>
+<p id="agentkey" class="key" aria-live="polite"></p>
+{KEY.format("Any other agent", "")}
+<p class="swipe small">Swipe the chart sideways to see the rest.</p>
+<figure class="plot scroll" tabindex="0" aria-label="Chart, scrolls sideways on a small screen"><svg id="agents" role="img" aria-label="Artificial Analysis Coding Agent Index against cost per task by agent. The list below has every number."></svg></figure>
+<details><summary>Every number in this chart</summary><div class="scroll"><table id="agentlist" class="nums-t"><thead><tr><th scope="col">Agent</th><th scope="col">Maker</th><th scope="col">Model</th><th scope="col">Coding Agent Index</th><th scope="col">Cost per task</th></tr></thead><tbody></tbody></table></div></details>
+<p class="small">Costs are API prices per token. Most people pay for these agents by subscription, so their own cost can differ a lot.</p>"""
 
 one = pk.heading("Everything on One Model", "One Model") + """
 <div class="opts"><label for="who">Model <select id="who"></select></label></div><div id="card" class="one"></div>"""
@@ -84,12 +109,12 @@ labels = f"""{pk.heading("Read the Training Label", "Training Label")}{pk.art(sv
 <p class="small">Each model’s ancestors, ways researchers probe hidden training data, and the two-page infographic are in the <a href="{OLD}">December 25 edition</a>.</p>"""
 
 rows = [("Score, cost, time, context", "Artificial Analysis v5.1.1", "Dec 31, 2026", 1, ""), ("Token prices, 17 models", "Each vendor’s own page", "Dec 31, 2026", (2, 3, 4, 5), ""),
-        ("Kimi K3.1 Pro, Ling prices", "Other platforms, in dollars", "Dec 31, 2026", 6, "warn"), ("Rankings", f"{len(D.boards)} leaderboards", D.READ, 10, ""),
+        ("Kimi K3.1 Pro, Ling prices", "Other platforms, in dollars", "Dec 31, 2026", 6, "warn"), ("Rankings", f"{len(D.boards)} leaderboards", D.READ, 10, ""), ("Two cost charts", "Artificial Analysis", D.aa["read"], 14, ""),
         (f"Training data, {new} models", "Vendor cards", "Dec 31, 2026", 12, ""), ("Training data, the rest", "Vendor disclosures", "Dec 25, 2026", 11, ""), ("Home speeds and sizes", "Community tests, mixed setups", "Dec 31, 2026", (7, 8), "warn")]
 fresh = f"""{pk.heading("How Fresh Is Each Number?", "Fresh")}
 <p>Each kind of number goes stale at its own pace, so each keeps its own date. Yellow rows need work first.</p>
 <table id="ages" class="ages"><thead><tr><th scope="col">Number</th><th scope="col">Read from</th><th scope="col">Last read</th></tr></thead><tbody>{"".join(f'<tr class="{w}"><th scope="row">{a}</th><td>{b}{ref(*(r if isinstance(r, tuple) else (r,)))}</td><td>{c}</td></tr>' for a, b, c, r, w in rows)}</tbody></table>
-<ul class="found">{"".join(f"<li>{x}</li>" for x in ["Moonshot and Ant list these two prices in yuan on their own pages.", "June scores are left out: they used index v4.0, a different scale.", f"{low} of {len(cards)} rankings are under 80% confidence.", *([f"GPT-Ada leads {ada} {'ranking' if ada == 1 else 'rankings'} but has no public price, so it is not in the list."] if ada else []), "Best buys were also checked against 15 AA models not listed here. A few AA rows could not be read."])}</ul>"""
+<ul class="found">{"".join(f"<li>{x}</li>" for x in ["Moonshot and Ant list these two prices in yuan on their own pages.", "June scores are left out: they used index v4.0, a different scale.", f"{low} of {len(cards)} rankings are under 80% confidence.", *([f"GPT-Ada leads {ada} {'ranking' if ada == 1 else 'rankings'} but has no public price, so it is not in the list."] if ada else []), f"Best buys were also checked against {len(D.RIVALS)} Artificial Analysis models not listed here, read {D.aa['read']}."])}</ul>"""
 
 html = pk.page(
     title="Which Model Should I <mark>Pick</mark>?", tab="Model guide", edition="Model guide",
@@ -98,7 +123,7 @@ html = pk.page(
     lead=f"""<p class="intro">Score, cost, speed and training data for {N} AI models, joined in one list.{ref(1)} Every number keeps its date.</p>
 <dl class="terms"><div class="mint"><dt>{len(best)} best buys</dt><dd>No cheaper model scores as high.</dd></div><div class="coral"><dt>{len(scored) - len(best)} beaten</dt><dd>Another model costs less and scores the same or higher.</dd></div></dl>
 <p class="key">Fable scores {opus["s"] - fable["s"]} points below Opus and costs {times:.1f} times as much per task.</p>""",
-    panels=[sec("pick", pick, "gold"), sec("compare", compare, "sky"), sec("model", one, "mint"), sec("boards", boards, "lav"), sec("bill", bill, "coral"), sec("data", labels, "gold", 6), sec("fresh", fresh, "sky", 6)],
+    panels=[sec("pick", pick, "gold"), sec("compare", compare, "sky"), sec("every", everyone, "lav"), sec("model", one, "mint"), sec("agents-sec", agents, "gold"), sec("boards", boards, "lav"), sec("bill", bill, "coral"), sec("data", labels, "gold", 6), sec("fresh", fresh, "sky", 6)],
     synthesis=f"From Sol at {sol['s']} to Opus at {opus['s']}, each extra point costs about <mark>{point * 100:.0f} cents a task</mark>. Decide what a point is worth to you.",
     sources=[
         '<a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis, model leaderboard</a>, Intelligence Index v5.1.1, copy retrieved Dec 31, 2026 (05:16 UTC).',
@@ -114,6 +139,7 @@ html = pk.page(
         f'<a href="{OLD}">AI Model Evidence Guide v1.3</a>, Dec 25, 2026: licenses for 12 models and training data for 11 of them.',
         f'Training-data check, Dec 31, 2026: {new} models. The vendor documents are linked on each model’s card.',
         'Hugging Face model cards, each in the maker’s own account, confirmed Jan 1, 2027. Kimi K3.2 Flash has none from Moonshot yet; the copies by other users are not official.',
+        f'Both cost charts are rebuilt from Artificial Analysis figures, unaltered, under its <a href="https://artificialanalysis.ai/brand-kit">rules for reuse</a>: <a href="{AAM["url"]}">Artificial Analysis Intelligence Index {AAM["index"]}</a> and <a href="{AAG["url"]}">Artificial Analysis Coding Agent Index {AAG["index"]}</a>, read {D.aa["read"]}.',
     ],
     version=VERSION, date="Scores, costs and prices read December 31, 2026", weak=f"{len(unsure)} of {N} training-data ratings are unconfirmed", next_=f"rankings refresh on Sunday, {sunday:%B} {sunday.day}, {sunday.year}",
     github="https://github.com/btaira/ai-models-guide",
@@ -145,6 +171,9 @@ select,input[type=search],input[type=number]{font:inherit;font-weight:400;min-he
 #bill .two{align-items:start}.bars li>i{background:var(--sheet)}.bars .home{outline:2.5px solid var(--line);border-radius:9px 7px 11px 6px}.bars .home>i{background:var(--mint)}
 .conf{padding:0 7px;border-radius:8px 6px 9px 7px;background:var(--gold);color:var(--ink);font-weight:700}summary{cursor:pointer;font-weight:700;min-height:32px}details[open] summary{margin-bottom:6px}
 .changes{padding:8px 14px;background:var(--sheet);border:2px solid var(--line);border-radius:18px 13px 20px 12px/13px 20px 12px 18px}.srcd{display:grid;gap:4px}.moved{align-self:flex-start;margin:0}
+.plot.scroll{overflow-x:auto}.swipe{display:none}@media(max-width:900px){.swipe{display:block}}.plot .tx .nm-l{font-size:15px;paint-order:stroke;stroke:var(--sheet);stroke-width:3px;stroke-opacity:.8}.plot.scroll svg{max-width:none}.plot .low{opacity:.75}.legend{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 22px}.legend li{display:flex;align-items:center;gap:8px}.legend i{flex:none}
+.d{width:16px;height:16px;border:1.7px solid var(--ink);border-radius:52% 48% 55% 45%/48% 54% 46% 52%;background:var(--sheet)}.d.on{background:var(--green)}.d.low{width:10px;height:10px;border:0;background:var(--mut)}.q{width:24px;height:16px;background:var(--mint);border:1px solid var(--line)}
+.nums-t th:nth-child(-n+2),.nums-t td:nth-child(2){text-align:left}#agentlist th:nth-child(3),#agentlist td:nth-child(3){text-align:left}.nums-t .low th{font-weight:400;padding-left:22px}
 .labels{display:grid;gap:8px}.labels dt{font-size:1.5rem;margin:0}.found{padding-left:1.1em;display:grid;gap:6px}
 #local td,#local th{padding:6px 6px}.no{font-weight:700;color:var(--ink);background:var(--gold);border-radius:7px;padding:0 6px}.warn{background:var(--gold)}.ages th[scope=row]{font-weight:700}
 @media(max-width:1150px){.bcards{grid-template-columns:repeat(2,minmax(0,1fr))}.nums-in{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -153,12 +182,12 @@ select,input[type=search],input[type=number]{font:inherit;font-weight:400;min-he
 """
 JS = open("app.js", encoding="utf8").read()
 HOT = open("hot.html", encoding="utf8").read()
-search = f"Guide to {N} AI models. Pick a priority such as best value, agentic coding or models that run on a ZBook and get three suggestions, sort one comparison table, open everything known on one model, browse {len(cards)} leaderboard rankings, and compare a monthly cloud bill with a ZBook laptop. Hand-drawn watercolor garden style, light and dark."
+search = f"Guide to {N} AI models. Pick a priority such as best value, agentic coding or models that run on a ZBook and get three suggestions, sort one comparison table, see every Artificial Analysis model and coding agent charted by score and cost, open everything known on one model, browse {len(cards)} leaderboard rankings, and compare a monthly cloud bill with a ZBook laptop. Hand-drawn watercolor garden style, light and dark."
 html = html.replace("<title>Model guide</title>", f'<title>Model guide</title>\n<meta name="claude:search" content="{pk.esc(search)}">', 1)
 html = html.replace("</style>\n</head>", CSS + "</style>\n</head>", 1)
-nav = "".join(f'<a href="#{i}">{t}</a>' for i, t in (("pick", "Pick"), ("compare", "Compare"), ("model", "One model"), ("boards", "Leaderboards"), ("bill", "Cloud or ZBook"), ("data", "Training data"), ("fresh", "Freshness")))
+nav = "".join(f'<a href="#{i}">{t}</a>' for i, t in (("pick", "Pick"), ("compare", "Compare"), ("every", "Every model"), ("model", "One model"), ("agents-sec", "Coding agents"), ("boards", "Leaderboards"), ("bill", "Cloud or ZBook"), ("data", "Training data"), ("fresh", "Freshness")))
 html = html.replace("</header>\n<main>", f'</header>\n<nav class="jump" aria-label="Sections">{nav}</nav>\n<main>', 1)
-blob = json.dumps(dict(models=D.models, boards=D.boards, read=D.READ), ensure_ascii=False).replace("</", "<\\/")
+blob = json.dumps(dict(models=D.models, boards=D.boards, read=D.READ, aa=D.aa), ensure_ascii=False).replace("</", "<\\/")
 html = html.replace("</body>", f"<script>\n{{\nconst DATA={blob};\n{JS}\n}}\n</script>\n{HOT}\n</body>", 1)
 a, b = f"<footer><span>{VERSION}</span>", "https://github.com/btaira/ai-models-guide/commits/main/"
 assert html.count(a) == 1
@@ -167,6 +196,8 @@ pk.write("../index.html", html, arts, "This page is a tool, so the poster target
 for n, v, key in D.boards[0]["cards"][0]["rows"]:  # the newest index scores against the model list
     if key not in M or M[key]["s"] != round(v):
         print("CHECK: the Intelligence Index ranking has", n, v, "but the model list has", M[key]["s"] if key in M else "no such model")
+for n, here, now in D.DRIFT:
+    print("CHECK: the model list has", n, here, "but Artificial Analysis now has", now or "no score for it")
 listed = [r for c in cards if c["t"] not in ("Market share by lab", "Top apps") for r in c["rows"]]  # those two rank companies and apps
 missing = Counter(D.base(n) for n, _, key in listed if not key)
 print("NOT LISTED: top-five models the guide does not have, and in how many rankings. Look for another spelling (ALIAS in data.py) first:", ", ".join(f"{n} {k}" for n, k in missing.most_common()))

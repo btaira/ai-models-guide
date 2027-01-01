@@ -53,6 +53,72 @@ const draw = () => {
 };
 new ResizeObserver(draw).observe($('plot'));
 
+/* Two cost charts rebuilt from Artificial Analysis. Point: n label, s score, c cost, main (named) or not, key = model in this guide */
+const pen = document.createElement('canvas').getContext('2d');
+const price = c => '$' + (c < .1 ? +c.toPrecision(2) : c.toFixed(2));
+const pareto = pts => { let high = -1; return pts.slice().sort((a, b) => a.c - b.c || b.s - a.s).filter(p => p.s > high && (high = p.s, true)); };
+const costChart = (id, pts, o) => {
+  const s = $(id), box = s.parentNode.clientWidth;
+  if (!box) return;
+  const W = Math.max(box, o.min), H = o.high, l = 62, r = 22, t = 70, b = 62, main = pts.filter(p => p.main), line = pareto(pts);
+  const lo = Math.log10(Math.min(...main.map(p => p.c)) * .7), hi = Math.log10(Math.max(...main.map(p => p.c)) * 1.5);
+  const all = main.map(p => p.s), gap = Math.max(...all) - Math.min(...all), step = gap > 30 ? 10 : gap > 12 ? 5 : 2;
+  const y0 = Math.floor((Math.min(...all) - step * .15) / step) * step, y1 = Math.ceil((Math.max(...all) + step * .15) / step) * step;
+  const X = c => l + (Math.log10(c) - lo) / (hi - lo) * (W - l - r), Y = v => t + (y1 - v) / (y1 - y0) * (H - t - b);
+  const dots = pts.filter(p => Math.log10(p.c) >= lo && p.s >= y0).map(p => ({ ...p, x: X(p.c), y: Y(p.s), R: p.main ? 7.5 : 4.5, on: line.includes(p) }));
+  const path = line.map(p => [X(p.c), Y(p.s)]);
+  /* names: most crowded points first, each in the nearest free spot; a thin line ties a name to a dot it had to leave */
+  const put = [], ties = [], clash = (q, u) => q[0] < u[2] && u[0] < q[2] && q[1] < u[3] && u[1] < q[3];
+  const crowd = d => dots.reduce((n, e) => n + (Math.hypot((d.x - e.x) / 2.2, d.y - e.y) < 42), 0);
+  const names = dots.filter(d => d.main).map(d => { pen.font = (d.on ? 700 : 400) + ' 15px Kalam'; return { d, w: pen.measureText(d.n).width + 4, k: crowd(d) }; }).sort((a, c) => c.k - a.k).map(({ d, w }) => {
+    let best, bad = Infinity;
+    for (const far of [12, 17, 25, 35, 47, 61, 77, 95, 115]) for (const a of [0, 180, -35, 35, -145, 145, -90, 90, -65, 65, -115, 115]) {
+      const cos = Math.cos(a * Math.PI / 180), x = d.x + cos * far, y = d.y + Math.sin(a * Math.PI / 180) * far, left = cos > .3 ? x : cos < -.3 ? x - w : x - w / 2, q = [left, y - 9, left + w, y + 9];
+      if (q[0] < l + 2 || q[2] > W - 4 || q[1] < t - 14 || q[3] > H - b - 2 || put.some(u => clash(q, u))) continue;
+      const ex = Math.max(q[0], Math.min(d.x, q[2])), ey = Math.max(q[1] + 3, Math.min(d.y, q[3] - 3)), tie = far > 20 ? [.2, .35, .5, .65, .8, .95].map(f => [d.x + f * (ex - d.x), d.y + f * (ey - d.y)]) : [];
+      const inside = ([u, v], z) => u > z[0] && u < z[2] && v > z[1] && v < z[3];
+      const cost = far + 90 * (put.some(z => tie.some(p => inside(p, z))) + ties.some(p => inside(p, q))) + 200 * dots.filter(e => e.x + e.R + 1 > q[0] && e.x - e.R - 1 < q[2] && e.y + e.R > q[1] && e.y - e.R < q[3]).length
+        + 8 * path.filter((p, i) => i && [0, .25, .5, .75, 1].some(f => { const u = path[i - 1][0] + f * (p[0] - path[i - 1][0]), v = path[i - 1][1] + f * (p[1] - path[i - 1][1]); return u > q[0] && u < q[2] && v > q[1] && v < q[3]; })).length;
+      if (cost < bad) { bad = cost; best = { q, far, ex, ey, tie }; }
+    }
+    if (!best) return '';
+    put.push(best.q); ties.push(...best.tie);
+    const [x0, yt] = best.q, { ex, ey } = best;
+    return `${best.far > 20 ? `<path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" style="stroke:var(--mut);stroke-width:1"/>` : ''}<text class="nm-l" x="${(x0 + 1).toFixed(1)}" y="${(yt + 14).toFixed(1)}"${d.on ? ' style="font-weight:700"' : ''}>${esc(d.n)}</text>`;
+  });
+  const ticks = [.01, .02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100].filter(c => Math.log10(c) >= lo && Math.log10(c) <= hi), rows = [];
+  for (let v = y0; v <= y1; v += step) rows.push(v);
+  const blob = (d, i) => { let p = ''; for (let k = 0; k < 9; k++) { const a = k * .698, q = d.R * (1 + .12 * Math.sin(k * 2.3 + i)); p += (k ? 'L' : 'M') + (d.x + q * Math.cos(a)).toFixed(1) + ' ' + (d.y + q * Math.sin(a)).toFixed(1); } return p + 'Z'; };
+  s.style.width = W + 'px'; s.style.height = H + 'px'; s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  s.innerHTML = `<clipPath id="${id}-in"><rect x="${l}" y="${t}" width="${W - l - r}" height="${H - t - b}"/></clipPath><rect x="${l}" y="${t}" width="${(W - l - r) / 2}" height="${(H - t - b) / 2}" style="fill:var(--mint);opacity:.6"/>
+  <g style="stroke:var(--mut);stroke-width:1;opacity:.4">${rows.map(v => `<path d="M${l} ${Y(v)}H${W - r}"/>`).join('')}${ticks.map(c => `<path d="M${X(c)} ${H - b}v6"/>`).join('')}</g>
+  <path d="${path.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('')}" clip-path="url(#${id}-in)" style="fill:none;stroke:var(--ok);stroke-width:2.5;stroke-dasharray:3 7;stroke-linecap:round"/>
+  ${dots.slice().sort((a, c) => a.R - c.R).map((d, i) => `<path class="${d.main ? 'dot' : 'low'}"${d.key ? ` data-model="${esc(d.key)}"` : ''} d="${blob(d, i)}" style="fill:var(--${!d.main ? 'mut' : d.on ? 'green' : 'sheet'});stroke:var(--${d.main ? 'ink' : 'sheet'});stroke-width:${d.main ? 1.7 : 1}"><title>${esc(d.n)}${d.by ? ', ' + esc(d.by) : ''}: ${d.s.toFixed(1)}, ${price(d.c)} a task</title></path>`).join('')}
+  <g class="tx">${names.join('')}
+  ${rows.map(v => `<text x="${l - 10}" y="${Y(v) + 5}" text-anchor="end">${v}</text>`).join('')}${ticks.map(c => `<text x="${X(c)}" y="${H - b + 23}" text-anchor="middle">$${c}</text>`).join('')}
+  <text x="6" y="22" class="b" style="font-size:19px">${esc(o.title)}</text><text x="6" y="45">Source: Artificial Analysis, read ${esc(DATA.aa.read)}</text>
+  <text x="${l + (W - l - r) / 2}" y="${H - 9}" text-anchor="middle" class="b">Cost per Task (USD, Log Scale)</text><text transform="translate(17 ${t + (H - t - b) / 2}) rotate(-90)" text-anchor="middle" class="b">${esc(o.axis)}</text></g>`;
+};
+const AAM = DATA.aa.models, mapped = AAM.rows.filter(r => r[3]).map(([n, by, s, c, top, key]) => ({ n, by, s, c, main: top, key }));
+const drawMap = () => costChart('map', mapped, { min: 920, high: 760, title: 'Intelligence Index vs. Cost per Task', axis: 'Artificial Analysis Intelligence Index ' + AAM.index });
+{
+  const lead = mapped[0], root = n => n.replace(/ \(.*/, ''), low = mapped.filter(p => !p.main && root(p.n) === root(lead.n) && p.s >= lead.s - 5).sort((a, b) => a.c - b.c)[0];
+  $('mapkey').textContent = `${lead.n} scores highest, ${lead.s.toFixed(1)} at ${price(lead.c)} a task.` + (low ? ` Turned down to ${low.n.match(/\((.*)\)/)[1]}, it still scores ${low.s.toFixed(1)} and costs ${price(low.c)}.` : '');
+  const lost = AAM.rows.filter(r => r[4] && !r[3]).map(r => r[0]);
+  $('maplost').textContent = lost.length ? `Not on the chart because Artificial Analysis shows no cost, or $0: ${lost.join(', ')}.` : '';
+  $('maplist').tBodies[0].innerHTML = AAM.rows.map(([n, by, s, c, top, key]) => `<tr${top ? '' : ' class="low"'}><th scope="row">${key && top ? `<button class="nm" type="button" data-model="${esc(key)}">${esc(n)}</button>` : esc(n)}</th><td>${esc(by)}</td><td>${s.toFixed(1)}</td><td>${c == null ? 'no data' : price(c)}</td></tr>`).join('');
+}
+const SETS = DATA.aa.agents.sets;
+$('sets').innerHTML = SETS.map((x, i) => `<label><input type="radio" name="set" id="set-${i}"${i ? '' : ' checked'}>${esc(x.t)}</label>`).join('');
+const drawAgents = () => {
+  const i = SETS.findIndex((_, k) => $('set-' + k).checked), one = i < SETS.length - 1, rows = SETS[i].rows;
+  const pts = rows.filter(r => r[3]).map(([n, by, s, c, model]) => ({ n: one ? n : `${n}: ${model}`, by, s, c, main: 1 }));
+  costChart('agents', pts, { min: one ? 700 : 920, high: 560, title: `Coding Agent Index vs. Cost per Task${one ? ' by Harness: ' + SETS[i].t : ''}`, axis: 'Artificial Analysis Coding Agent Index ' + DATA.aa.agents.index });
+  const top = pts[0], low = pts.slice().sort((a, b) => a.c - b.c)[0];
+  $('agentkey').textContent = `${top.n} scores highest, ${top.s.toFixed(1)} at ${price(top.c)} a task. ` + (low === top ? 'It also costs the least.' : `${low.n} costs the least, ${price(low.c)}, and scores ${low.s.toFixed(1)}.`);
+  $('agentlist').tBodies[0].innerHTML = rows.map(([n, by, s, c, model]) => `<tr><th scope="row">${esc(n)}</th><td>${esc(by)}</td><td>${esc(model)}</td><td>${s.toFixed(1)}</td><td>${c == null ? '' : price(c)}</td></tr>`).join('');
+};
+
 const COLS = [['n', 'Model'], ['s', 'Score'], ['c', 'Cost a task'], ['t', 'Minutes a task'], ['f', 'First token, s'], ['i', 'Tokens, $ in / out'], ['acc', 'License'], ['tr', 'Training data']];
 let sort = 's', dir = -1;
 const cell = v => v == null || v === '' ? '<span class="on">no data</span>' : v;
@@ -82,7 +148,7 @@ const card = () => {
   seen.sort((a, b) => a[0] - b[0]);
   const n1 = seen.filter(x => x[0] === 1).length;
   const stat = (v, t) => `<span><b>${v}</b>${t}</span>`;
-  $('card').innerHTML = `<div><h3>What it costs</h3>${m.s == null ? '<p>Artificial Analysis has no score or cost for this model.</p>' : `<div class="stats">${stat(m.s, 'score')}${stat(usd(m.c), 'a task')}${stat(m.t, 'minutes a task')}${stat(m.ctx, 'tokens of context')}</div><p>${m.front ? '<b>Best buy:</b> no cheaper model scores as high.' : `<b>Beaten:</b> ${esc(m.beat)} costs ${usd(by[m.beat].c)} a task and scores ${by[m.beat].s}.`}</p>`}
+  $('card').innerHTML = `<div><h3>What it costs</h3>${m.s == null ? '<p>Artificial Analysis has no score or cost for this model.</p>' : `<div class="stats">${stat(m.s, 'score')}${stat(usd(m.c), 'a task')}${stat(m.t, 'minutes a task')}${stat(m.ctx, 'tokens of context')}</div><p>${m.front ? '<b>Best buy:</b> no cheaper model scores as high.' : `<b>Beaten:</b> ${esc(m.beat.n)} costs ${usd(m.beat.c)} a task and scores ${m.beat.s}.`}</p>`}
   <p>${m.i == null ? 'No token price here.' : `$${m.i} in and $${m.o} out per million tokens.`}</p>${m.home ? `<p>On a ZBook-class PC: ${m.home[0]} GB, about ${m.home[1]} tokens a second.</p>` : ''}<p>${esc(m.dev)}${m.set ? `, ${m.set} effort` : ''}. ${esc(m.acc)}.</p><p>${m.hf ? hfLink(m.hf, m.n, 'Model card on Hugging Face') : 'No Hugging Face card, because the weights are not published.'}</p><p class="on">Read Dec 31, 2026</p></div>
   <div><h3>Where it places</h3><p>${seen.length ? `In ${seen.length} top fives, first in ${n1}.` : 'In no top five right now.'}</p><ul>${seen.slice(0, 7).map(x => `<li><b>#${x[0]}</b> ${esc(x[1])}, ${esc(x[2])}</li>`).join('')}</ul>${seen.length > 7 ? `<details><summary>${seen.length - 7} more</summary><ul>${seen.slice(7).map(x => `<li><b>#${x[0]}</b> ${esc(x[1])}, ${esc(x[2])}</li>`).join('')}</ul></details>` : ''}<p class="on">Read ${DATA.read}. Includes cost, speed and usage boards.</p></div>
   <div><h3>What it learned from</h3><p><span class="bb" style="margin:0">${esc(m.tr)}${m.q ? ', unconfirmed' : ''}</span></p>${m.ev ? `<p>${esc(m.ev.corpus)}</p><details><summary>What the evidence shows</summary><p>${esc(m.ev.note)}</p></details><p>${m.ev.links.map(([u, t]) => `<a href="${esc(u)}">${esc(t)}</a>`).join(', ')}</p><p class="on">Read ${esc(m.ev.read)}</p>` : '<p>This guide has not checked its training data yet.</p>'}</div>`;
@@ -124,5 +190,7 @@ const bill = () => {
 };
 
 $('pick').addEventListener('input', picks); $('find').addEventListener('input', grid); $('who').addEventListener('input', card);
-$('srcs').addEventListener('input', show); $('bill').addEventListener('input', bill);
-picks(); grid(); card(); show(); bill();
+$('srcs').addEventListener('input', show); $('sets').addEventListener('input', drawAgents); $('bill').addEventListener('input', bill);
+picks(); grid(); card(); show(); bill(); drawAgents();
+new ResizeObserver(() => { drawMap(); drawAgents(); }).observe($('map').parentNode);
+Promise.all([400, 700].map(w => document.fonts.load(w + ' 15px Kalam'))).then(() => { drawMap(); drawAgents(); });

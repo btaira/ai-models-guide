@@ -32,7 +32,7 @@ export function checkRefresh(before, after) {
 }
 
 export function checkScope({ files, before, after, titles }) {
-  const problems = [], allowed = ['index.html', 'src/boards.json', 'src/build.py'], line = /^VERSION = "v(\d+)\.(\d+)"$/m;
+  const problems = [], allowed = ['index.html', 'src/aa.json', 'src/boards.json', 'src/build.py'], line = /^VERSION = "v(\d+)\.(\d+)"$/m;
   for (const file of files) if (!allowed.includes(file)) problems.push(`${file} changed, which a weekly refresh must not do`);
   if (before.replace(line, '') !== after.replace(line, '')) problems.push('src/build.py changed by more than the version line');
   const [, major, minor] = before.match(line), version = after.match(line)[0].split('"')[1], next = `v${major}.${+minor + 1}`;

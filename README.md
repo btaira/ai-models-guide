@@ -1,6 +1,6 @@
 # Model guide
 
-Which AI model should I pick? One page with the score, cost, speed, license and training-data evidence for 27 models, 59 leaderboard rankings, and a monthly bill that compares cloud models with a ZBook.
+Which AI model should I pick? One page with the score, cost, speed, license and training-data evidence for 27 models, 59 leaderboard rankings, charts of every model and coding agent on Artificial Analysis by score and cost, and a monthly bill that compares cloud models with a ZBook.
 
 **[Open the page](https://btaira.github.io/ai-models-guide/)** · the same page is kept as a private Claude artifact.
 
@@ -14,9 +14,10 @@ It merges three sites: this repo's AI Model Evidence Guide, AI Cost Index (retir
 | `src/data.py` | Scores, costs, prices, home speeds, training-data ratings and Hugging Face addresses. Most updates happen here |
 | `src/build.py`, `src/app.js`, `src/art.py` | Page text and layout, controls, drawings |
 | `src/boards.json` | The leaderboard rankings and the date they were read. A scheduled task updates this file every Sunday |
+| `src/aa.json` | Score and cost of every model and coding agent on Artificial Analysis. `scripts/read_aa.py` rewrites it every Sunday |
 | `src/guide.json` | Training-data evidence and history from the December 25 edition |
-| `tests/` | `site.test.mjs` checks the data, `controls.py` clicks the page, `fixtures.py` rehearses ranking changes |
-| `scripts/` | `check-refresh.mjs` checks the weekly rules, `check-links.mjs` the links, `check-copies.mjs` the published copies |
+| `tests/` | `site.test.mjs` checks the data, `controls.py` clicks the page, `fixtures.py` rehearses ranking changes, `test_read_aa.py` checks the reader |
+| `scripts/` | `read_aa.py` reads the two cost charts, `check-refresh.mjs` checks the weekly rules, `check-links.mjs` the links, `check-copies.mjs` the published copies |
 | `v1.3.html`, `app.mjs` | The December 25 edition, kept for its infographic, lineage and research methods |
 
 ## Versions
@@ -50,6 +51,7 @@ git diff --stat
 
 ```
 node --test tests/site.test.mjs
+python3 -m unittest discover -s tests
 python3 tests/controls.py
 node scripts/check-refresh.mjs      # weekly rankings refresh only, before the commit
 node scripts/check-links.mjs        # needs the web
@@ -64,4 +66,5 @@ PYTHONPATH=PATH_TO_SKILL/scripts python3 tests/fixtures.py      # after changing
 
 - Six training-data ratings are unconfirmed. Muse Ember 1.1 and Qwen4 35B-A3B are not reviewed yet.
 - Home speeds come from mini PCs with the same chip, not from a ZBook.
-- A few rows of the Artificial Analysis table could not be read, so a best buy could still be beaten by one of them.
+- The model list keeps its scores and costs from December 31, 2026, while the two cost charts are read every week. `build.py` prints a CHECK line for each model where they no longer agree.
+- The cost charts follow the [Artificial Analysis rules for reuse](https://artificialanalysis.ai/brand-kit): values unaltered, metric names and version kept, credit inside the chart. They allow rebuilt charts but not bulk copies of the data, so `src/aa.json` holds only what is plotted.

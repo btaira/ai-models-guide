@@ -81,10 +81,10 @@ test('a refresh moves a change date only when the order of names changes', async
   assert.deepEqual(run(values, '≤ Nov 30, 2026').changes, ['Lab, Board: values only\n  was A 3, B 2, C 1\n  now A 9, B 2, C 1']);
 });
 
-test('a weekly refresh may only touch the rankings, the version line and the built page', async () => {
+test('a weekly refresh may only touch the rankings, the chart figures, the version line and the built page', async () => {
   const { checkScope } = await import('../scripts/check-refresh.mjs');
   const script = 'VERSION = "v2.9"\nbody\n', titles = ['v2.9: refresh', 'v2.10 notes', 'v2.8: fix'];
-  const files = ['index.html', 'src/boards.json', 'src/build.py'];
+  const files = ['index.html', 'src/aa.json', 'src/boards.json', 'src/build.py'];
   assert.deepEqual(checkScope({ files, before: script, after: 'VERSION = "v2.10"\nbody\n', titles: ['v2.9: refresh'] }), []);
   assert.match(checkScope({ files, before: script, after: 'VERSION = "v2.10"\nbody\n', titles })[0], /already used/);
   assert.match(checkScope({ files, before: script, after: 'VERSION = "v3.0"\nbody\n', titles: [] })[0], /v2\.10/);
@@ -209,6 +209,7 @@ test('v1.3 page: header has the all-sites link, repository link and three-way th
 const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const data = JSON.parse(page.match(/^const DATA=(\{.*\});$/m)[1]);
 const source = JSON.parse(await readFile(new URL('../src/boards.json', import.meta.url), 'utf8'));
+const charts = JSON.parse(await readFile(new URL('../src/aa.json', import.meta.url), 'utf8'));
 const buildVersion = (await readFile(new URL('../src/build.py', import.meta.url), 'utf8')).match(/^VERSION = "(v\d+\.\d+)"$/m)[1];
 
 // Every difference between boards.json and the copy of it inside the built page. Empty means the page is fresh.
@@ -252,12 +253,14 @@ test('version row is in the page and agrees with the data and the footer', () =>
   assert.doesNotMatch(page, /<script[^>]*\bsrc=/, 'a separate script file could be served stale');
 });
 
-test('a best buy is a model that no cheaper listed model matches', () => {
+test('a best buy is a model that no cheaper model matches, listed here or not', () => {
   const scored = data.models.filter((m) => m.s !== null);
   const beats = (a, b) => a.c <= b.c && a.s >= b.s && (a.c < b.c || a.s > b.s);
+  const unlisted = charts.models.rows.filter(([, , , cost, top], i) => top && cost && !data.aa.models.rows[i][5]).map(([n, , s, c]) => ({ n, s: Math.round(s), c }));
   for (const m of scored) {
-    if (m.front) assert.ok(!scored.some((x) => beats(x, m)), m.n + ' is beaten');
-    else assert.ok(beats(scored.find((x) => x.n === m.beat), m), m.n + ' names no model that beats it');
+    const better = [...scored, ...unlisted].filter((x) => beats(x, m));
+    if (m.front) assert.deepEqual(better, [], m.n + ' is beaten');
+    else assert.ok(beats(m.beat, m) && better.some((x) => x.n.startsWith(m.beat.n) && x.s === m.beat.s), m.n + ' names no model that beats it');
   }
   assert.ok(page.includes(`<dt>${scored.filter((m) => m.front).length} best buys</dt>`));
 });
@@ -333,6 +336,17 @@ test('an edit to boards.json without a rebuild is caught', () => {
     assert.ok(staleRankings(copy, data).some((line) => line.includes(named)), `${named} changed and nothing noticed`);
   }
   assert.ok(staleRankings({ ...source, read: 'Jan 1, 2000' }, data).some((line) => line.startsWith('read date')));
+});
+
+test('the two cost charts hold exactly the figures in aa.json, with the credit Artificial Analysis asks for', () => {
+  assert.equal(data.aa.read, charts.read, 'the page is stale: rebuild it');
+  assert.deepEqual(data.aa.models.rows.map((r) => r.slice(0, 5)), charts.models.rows, 'the page is stale: rebuild it');
+  assert.deepEqual(data.aa.agents, charts.agents, 'the page is stale: rebuild it');
+  for (const part of ['models', 'agents']) {
+    assert.match(charts[part].index, /^v\d+(\.\d+)*$/);
+    assert.ok(page.includes(`href="${charts[part].url}"`), 'link to the source page of ' + part);
+  }
+  for (const [, , , , , key] of data.aa.models.rows) assert.ok(!key || data.models.some((m) => m.n === key), key);
 });
 
 test('the podium drawing, its description and the page agree on the number of skill boards', () => {

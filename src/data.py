@@ -3,6 +3,7 @@ import json, re
 RANK = json.load(open("boards.json")); B, READ = RANK["sources"], RANK["read"]  # READ: date of the last rankings refresh
 G = {m["name"]: m for m in json.load(open("guide.json"))["models"]}
 FOUND = json.load(open("guide.json"))["found"]
+NOW = json.load(open("aa.json"))  # every model and coding agent on Artificial Analysis: score and cost only, from scripts/read_aa.py
 # Artificial Analysis models table, copy retrieved 2026-12-31 05:16 UTC: score, $/task, minutes/task, s to first token, context
 AA = """Claude Opus 5.6|Anthropic|Max|65|11.54|27.1|166.69|1M|4|20
 Claude Fable 5.2|Anthropic|Max|62|32.67|52.1|269.48|1M|8|40
@@ -29,9 +30,6 @@ Mistral 5 Nano|Mistral|Max|34|0.57|7.8|29.35|1M||
 Qwen4 35B-A3B|Alibaba|Xhigh|24|0.24|48.6|57.12|984K||
 Inkling 2 Mini|Thinking Machines||19|0.72|30.9|38.48|1M||
 Nemotron 3.5 Super VL|NVIDIA||13|0.70|5.2|10.21|1M||"""
-# Every other model in the same AA table with a score and a cost up to $11.54. Not listed on the page, but a best buy must beat these too.
-RIVALS = [("MiniMax-M4", 43, 1.80), ("SubQ Savant 1.5", 38, .92), ("Mistral 5 Flash", 37, .97), ("Step 5", 37, 1.90), ("Amazon Ergo", 35, 2.15), ("Claude Haiku 5.5", 34, 2.28), ("Hy4", 32, 1.19),
-          ("ERNIE 5.5 Flash", 29, .79), ("Inkling 2 Small", 28, 1.39), ("MiMo-V2.6-Pro", 27, .32), ("GLM-5.3-Flash", 26, 1.26), ("Mistral Large 4", 24, 1.79), ("Solar Mini 4.5", 23, 1.09), ("Hy4 Flash", 22, .0675), ("Beam 1.0", 15, .38)]
 # Fits in 96 GB: file size in GB, plain tokens a second on a Ryzen AI Max+ 395 with 128 GB
 HOME = {"Mistral 5 Nano": (53, 31), "Muse Glimmer 1.5": (16, 13.2), "Qwen4 35B-A3B": (36, 49.8), "Inkling 2 Mini": (18, 29.5), "Nemotron 3.5 Super VL": (66, 30.1)}
 OPEN = {"Mistral 5 Nano": "Mistral license", "Qwen4 35B-A3B": "Apache 2.0", "Inkling 2 Mini": "Apache 2.0", "Nemotron 3.5 Super VL": "OpenMDW 1.1"}
@@ -39,7 +37,7 @@ OPEN = {"Mistral 5 Nano": "Mistral license", "Qwen4 35B-A3B": "Apache 2.0", "Ink
 HF = {"Kimi K3.1 Pro": "moonshotai/Kimi-K3.1-Pro", "Ling-3.3-flash": "inclusionAI/Ling-3.3-flash", "DeepSeek V4.1 Flash 1214": "deepseek-ai/DeepSeek-V4.1-Flash-1214", "GLM-5.4": "zai-org/GLM-5.4",
       "Muse Glimmer 1.5": "meta-models/Muse-Glimmer-1.5-30B", "Mistral 5 Nano": "mistralai/NemoChonk-Nano-95B-A7B-Preview", "Qwen4 35B-A3B": "Qwen/Qwen4-35B-A3B", "Inkling 2 Mini": "thinkingmachines/Inkling-2-Mini",
       "Nemotron 3.5 Super VL": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16", "OLMo 3.1 32B Instruct": "allenai/Olmo-3.1-32B-Instruct", "Apertus 1.5 70B": "swiss-ai/Apertus-v1.5-70B"}
-ALIAS = {"Qwen4-Max": "Qwen4 Max", "Muse Wonder 1.0": "Muse Wonder"}
+ALIAS = {"Qwen4-Max": "Qwen4 Max", "Muse Wonder 1.0": "Muse Wonder", "Gemini Helium": "Gemini 4 Helium", "Ling 3.3 Flash": "Ling-3.3-flash", "Qwen4 35B A3B": "Qwen4 35B-A3B"}
 base = lambda n: ALIAS.get(re.sub(r"\s*\(.*?\)", "", n).strip(), re.sub(r"\s*\(.*?\)", "", n).strip())
 num = lambda v: float(v) if v else None
 KEEP = {"Anthropic", "OpenAI", "Google DeepMind", "Alibaba", "Meta"}  # hosted only, for the models the guide had not covered
@@ -75,6 +73,10 @@ for line in AA.split("\n"):
     models.append(dict(n=n, dev=dev, set=st, s=int(sc), c=num(c), t=num(t), f=num(f), ctx=ctx, i=num(i), o=num(o), acc=acc))
 for n in ("OLMo 3.1 32B Instruct", "Apertus 1.5 70B"):
     models.append(dict(n=n, dev=G[n]["developer"], set="", s=None, c=None, t=None, f=None, ctx="", i=None, o=None, acc=G[n]["access"]))
+names = {m["n"] for m in models}
+# A best buy must also beat the models this guide does not list, each at its top setting
+RIVALS = [dict(n=base(n), s=round(s), c=c) for n, _, s, c, top in NOW["models"]["rows"] if top and c and base(n) not in names]
+beats = lambda x, m: x["c"] <= m["c"] and x["s"] >= m["s"] and (x["c"] < m["c"] or x["s"] > m["s"])
 for m in models:
     g = G.get(m["n"])
     m["tr"] = g["transparency"] if g else "Not reviewed"
@@ -86,11 +88,14 @@ for m in models:
     elif g: m["ev"] = dict(corpus=g["corpus"], note=g["evidenceNote"], best=g["bestFor"], links=[[g["primaryUrl"], g["primaryLabel"]], [g["corpusUrl"], "Corpus or rebuild files"] if g["corpusUrl"] else [g["researchUrl"], g["researchLabel"]]], read="Dec 25, 2026")
     if m["n"] in HOME: m["home"] = HOME[m["n"]]
     if m["n"] in HF: m["hf"] = "https://huggingface.co/" + HF[m["n"]]
-    r = [x for x in models if x["s"] is not None and x is not m and m["s"] is not None and x["c"] <= m["c"] and x["s"] >= m["s"] and (x["c"] < m["c"] or x["s"] > m["s"])]
-    m["front"] = m["s"] is not None and not r and not any(c <= m["c"] and s >= m["s"] for _, s, c in RIVALS)
-    m["beat"] = min(r, key=lambda x: (-x["s"], x["c"]))["n"] if r else ""
-    assert m["s"] is None or m["front"] or m["beat"], m["n"]  # every beaten model names one that beats it
-names = {m["n"] for m in models}
+    r = [x for x in [x for x in models if x["s"] is not None] + RIVALS if m["s"] is not None and beats(x, m)]
+    m["front"] = m["s"] is not None and not r
+    if r: m["beat"] = {k: min(r, key=lambda x: (-x["s"], x["c"]))[k] for k in "nsc"}  # the strongest model that beats it
+scored = [m for m in models if m["s"] is not None]
+MISSED = [x for x in RIVALS if not any(beats(y, x) for y in scored + RIVALS)]  # best buys this guide does not cover
+now = {base(n): (round(s), c) for n, _, s, c, top in NOW["models"]["rows"] if top}
+DRIFT = [(m["n"], (m["s"], m["c"]), now.get(m["n"])) for m in scored if m["n"] not in now or now[m["n"]][1] is None or now[m["n"]][0] != m["s"] or abs(now[m["n"]][1] / m["c"] - 1) > .02]
+aa = dict(read=NOW["read"], models={**NOW["models"], "rows": [[*r, base(r[0]) if base(r[0]) in names else ""] for r in NOW["models"]["rows"]]}, agents=NOW["agents"])
 boards = []
 for x in B:
     intro, _, more = x["desc"].partition(". ")  # the first sentence always shows; the rest opens on request
